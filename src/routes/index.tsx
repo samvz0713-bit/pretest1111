@@ -1,24 +1,69 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Nav } from "@/components/Nav";
+import { Fireworks } from "@/components/Fireworks";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Pré Réveillon 2026 · 30/12 no Espaço Aurora" },
+      { name: "description", content: "Pré Reveillon 2026: shows ao vivo, DJs, open bar e show de fogos em 30 de dezembro no Espaço Aurora." },
+      { property: "og:title", content: "Pré Réveillon 2026" },
+      { property: "og:description", content: "A contagem regressiva começa aqui. 30/12/2026, a partir das 22h, Espaço Aurora." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const steps = [
+  ["01", "Abertura dos portões", "22h: recepção, welcome drink e DJ de abertura na pista."],
+  ["02", "Shows ao vivo", "00h: banda principal e sets de DJs convidados até de madrugada."],
+  ["03", "Show de fogos", "À 1h30: espetáculo pirotécnico sobre a pista, com trilha sincronizada."],
+  ["04", "Open bar e food", "Open bar nos setores Premium e VIP; food trucks para todos."],
+];
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <Nav />
+      <main>
+        <header className="hero">
+          <Fireworks />
+          <div className="hero-in">
+            <p className="kicker">A contagem regressiva começa aqui</p>
+            <h1><span>PRÉ</span><span>REVEILLON</span></h1>
+            <div className="chips">
+              <span className="chip">📅 30 de dezembro de 2026</span>
+              <span className="chip">🕙 A partir das 22h</span>
+              <span className="chip">📍 Espaço Aurora</span>
+            </div>
+            <Link className="btn" to="/ingressos">Garantir meu ingresso</Link>
+          </div>
+        </header>
+
+        <section className="blk">
+          <h2>Como vai funcionar</h2>
+          <p className="sub">Uma noite inteira para esquentar a virada do ano.</p>
+          <div className="grid">
+            {steps.map(([n, t, d]) => (
+              <div className="card" key={n}><div className="n">{n}</div><h3>{t}</h3><p>{d}</p></div>
+            ))}
+          </div>
+        </section>
+
+        <section className="blk" style={{ paddingTop: 0 }}>
+          <h2>Quando e onde</h2>
+          <p className="sub">Anote na agenda e chegue cedo.</p>
+          <div className="info">
+            <div className="card"><b>Data</b><strong>Quarta-feira, 30/12/2026</strong></div>
+            <div className="card"><b>Horário</b><strong>22h às 5h</strong>Portões abrem às 22h</div>
+            <div className="card"><b>Local</b><strong>Espaço Aurora</strong>Av. das Estrelas, 2026 · Centro</div>
+            <div className="card"><b>Classificação</b><strong>18 anos</strong>Documento com foto obrigatório</div>
+          </div>
+        </section>
+        <footer>© 2026 Pré Reveillon · Beba com moderação · Ingresso nominal e intransferível</footer>
+      </main>
+    </>
   );
 }
