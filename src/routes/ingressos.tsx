@@ -30,7 +30,7 @@ function Tickets() {
   const [q, setQ] = useState([0, 0, 0]);
   const [cpf, setCpf] = useState("");
   const [code, setCode] = useState<string | null>(null);
-  const total = q.reduce((s, n, i) => s + n * lots[i].price, 0);
+  const total = q.reduce((s, n, i) => s + n * lots[i]!.price, 0);
   const change = (i: number, d: number) =>
     setQ((p) => p.map((n, j) => (j === i ? Math.max(0, Math.min(10, n + d)) : n)));
   const submit = (e: FormEvent) => {
