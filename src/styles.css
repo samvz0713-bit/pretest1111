@@ -142,3 +142,60 @@
     color: var(--color-foreground);
   }
 }
+
+/* Pré Reveillon design */
+
+:root{--bg:#070514;--surface:#120e2b;--line:#2a2250;--text:#f4f0ff;--muted:#a79fc9;--gold:#ffc94d;--pink:#ff3d8b;--violet:#7a5cff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6}
+h1,h2,h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.04em}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;background:rgba(7,5,20,.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .logo{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.5rem;color:var(--gold);letter-spacing:.06em}
+nav div{display:flex;gap:18px;align-items:center;font-size:.95rem}
+.btn{display:inline-block;border:0;cursor:pointer;font:600 1rem Inter,sans-serif;color:#1a0f00;background:linear-gradient(135deg,var(--gold),#ff9d3d);padding:13px 28px;border-radius:999px;box-shadow:0 0 28px rgba(255,201,77,.35);transition:transform .2s}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.hero{position:relative;min-height:92vh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:60px 5vw}
+#fx{position:absolute;inset:0;width:100%;height:100%}
+.hero-in{position:relative;z-index:2}
+.kicker{color:var(--gold);letter-spacing:.35em;font-size:.8rem;text-transform:uppercase;animation:fade 1.5s .3s both}
+.hero h1{font-size:clamp(3.4rem,14vw,10rem);line-height:.95;margin:14px 0;background:linear-gradient(180deg,#fff 20%,var(--gold) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,160,60,.55));animation:glow 3s ease-in-out infinite,rise 1.4s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 span{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:20px 0 30px;animation:fade 1.5s .9s both}
+.chip{border:1px solid var(--line);background:rgba(18,14,43,.7);padding:8px 18px;border-radius:999px;font-size:.95rem}
+@keyframes rise{from{opacity:0;transform:scale(.7) translateY(30px);letter-spacing:.3em}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes glow{50%{filter:drop-shadow(0 0 40px rgba(255,61,139,.7))}}
+section.blk{padding:80px 5vw;max-width:1100px;margin:0 auto}
+section.blk h2{font-size:clamp(2.2rem,6vw,3.4rem);color:var(--gold);margin-bottom:10px}
+.sub{color:var(--muted);margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card .n{font-family:"Bebas Neue",Impact,sans-serif;font-size:2.6rem;color:var(--pink)}
+.card h3{font-size:1.5rem;margin:4px 0}
+.card p{color:var(--muted);font-size:.95rem}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.info .card b{display:block;color:var(--gold);font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;margin-bottom:6px}
+.info .card strong{font-size:1.25rem;display:block}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:40px 5vw;border-top:1px solid var(--line)}
+/* ingressos */
+.tk{max-width:900px;margin:0 auto;padding:50px 5vw 90px}
+.tk h1{font-size:clamp(2.6rem,8vw,4.4rem);color:var(--gold)}
+.lot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px}
+.lot h3{font-size:1.7rem}
+.lot small{color:var(--muted)}
+.price{font-size:1.3rem;font-weight:600;color:var(--gold)}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:1.2rem;cursor:pointer}
+.qty button:hover{border-color:var(--gold)}
+.qty span{min-width:22px;text-align:center;font-weight:600}
+.tk form{margin-top:30px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:14px 0 6px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:1rem Inter,sans-serif}
+input:focus{outline:2px solid var(--violet)}
+.total{display:flex;justify-content:space-between;align-items:center;margin:26px 0 16px;font-size:1.3rem}
+.total b{color:var(--gold);font-size:1.8rem}
+.ok{text-align:center;border:1px dashed var(--gold);border-radius:18px;padding:34px;margin-top:30px}
+.ok h2{color:var(--gold);font-size:2.4rem}
+.ok .code{font-family:"Bebas Neue",Impact,sans-serif;font-size:2rem;letter-spacing:.2em;margin:10px 0}
+.note{color:var(--muted);font-size:.8rem;margin-top:12px}
