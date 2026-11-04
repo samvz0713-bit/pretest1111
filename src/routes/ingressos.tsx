@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Nav } from "@/components/Nav";
 
 export const Route = createFileRoute("/ingressos")({
   head: () => ({
     meta: [
       { title: "Ingressos · Pré Réveillon 2026" },
-      { name: "description", content: "Compre seus ingressos Pista, Premium ou VIP Camarote para o Pré Reveillon 2026." },
+      { name: "description", content: "Compre seu ingresso Pista ou monte um combo: quanto mais gente, menor o valor por pessoa." },
       { property: "og:title", content: "Ingressos · Pré Réveillon 2026" },
-      { property: "og:description", content: "Pista R$ 90, Premium R$ 180, VIP Camarote R$ 320." },
+      { property: "og:description", content: "Pista R$ 90,00 e combo com desconto progressivo por pessoa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -16,45 +16,29 @@ export const Route = createFileRoute("/ingressos")({
   component: Tickets,
 });
 
-const lots = [
-  {
-    name: "Pista",
-    desc: "Acesso à pista e food trucks",
-    price: 90,
-    perks: [
-      "Entrada na pista principal",
-      "Food trucks abertos a noite toda",
-      "Bar de bebidas à la carte",
-      "Banheiros e guarda-volumes",
-    ],
-  },
-  {
-    name: "Premium",
-    desc: "Pista + open bar + área lounge",
-    price: 180,
-    perks: [
-      "Tudo da Pista incluído",
-      "Open bar de cerveja, vodka, gin e refrigerantes",
-      "Área lounge com sofás e mesas",
-      "Banheiro exclusivo com fila menor",
-    ],
-  },
-  {
-    name: "VIP Camarote",
-    desc: "Open bar premium, open food e vista privilegiada",
-    price: 320,
-    perks: [
-      "Tudo do Premium incluído",
-      "Camarote suspenso com vista para o palco",
-      "Open bar premium e open food",
-      "Entrada separada sem fila",
-    ],
-  },
-];
 const money = (v: number) => "R$ " + v.toFixed(2).replace(".", ",");
 const fmtCpf = (s: string) =>
   s.replace(/\D/g, "").slice(0, 11)
     .replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+
+const PISTA_PRICE = 90;
+const PISTA_PERKS = [
+  "Entrada na pista principal",
+  "Food trucks abertos a noite toda",
+  "Bar de bebidas à la carte",
+  "Banheiros e guarda-volumes",
+];
+
+/** Preço por pessoa no combo: cai conforme o grupo cresce. */
+const TIERS = [
+  { min: 1, price: 90, label: "1 a 2 pessoas" },
+  { min: 3, price: 80, label: "3 a 5 pessoas" },
+  { min: 6, price: 70, label: "6 a 9 pessoas" },
+  { min: 10, price: 60, label: "10 pessoas ou mais" },
+];
+const MAX_COMBO = 40;
+const tierFor = (n: number) => TIERS.filter((t) => n >= t.min).at(-1) ?? TIERS[0]!;
+const nextTier = (n: number) => TIERS.find((t) => t.min > n);
 
 function Chev() {
   return (
@@ -65,18 +49,53 @@ function Chev() {
   );
 }
 
+function Drawer(props: {
+  i: number; name: string; priceLabel: string; badge: string | null;
+  open: boolean; onToggle: () => void; children: ReactNode;
+}) {
+  const id = "lot-" + props.i;
+  return (
+    <section className={"drawer" + (props.open ? " open" : "")}>
+      <h2 className="drawer-title">
+        <button type="button" className="drawer-head" aria-expanded={props.open} aria-controls={id} onClick={props.onToggle}>
+          <span className="drawer-id">
+            <span className="drawer-name">{props.name}</span>
+            <span className="drawer-price">{props.priceLabel}</span>
+          </span>
+          <span className="drawer-right">
+            {props.badge ? <span className="badge">{props.badge}</span> : null}
+            <Chev />
+          </span>
+        </button>
+      </h2>
+      <div className="drawer-body" id={id} role="region" aria-label={props.name} inert={!props.open}>
+        <div>
+          <div className="drawer-inner">{props.children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Tickets() {
-  const [q, setQ] = useState([0, 0, 0]);
-  const [open, setOpen] = useState([true, false, false]);
+  const [q, setQ] = useState(0);
+  const [people, setPeople] = useState(0);
+  const [open, setOpen] = useState([true, false]);
   const [cpf, setCpf] = useState("");
   const [code, setCode] = useState<string | null>(null);
-  const total = q.reduce((s, n, i) => s + n * lots[i]!.price, 0);
+
+  const unit = people > 0 ? tierFor(people).price : TIERS[0]!.price;
+  const comboTotal = people * unit;
+  const total = q * PISTA_PRICE + comboTotal;
+  const saved = people * (TIERS[0]!.price - unit);
+  const next = nextTier(people);
+  const missing = next ? next.min - people : 0;
+
   const toggle = (i: number) => setOpen((p) => p.map((v, j) => (j === i ? !v : v)));
-  const change = (i: number, d: number) =>
-    setQ((p) => p.map((n, j) => (j === i ? Math.max(0, Math.min(10, n + d)) : n)));
+  const setPeopleTo = (n: number) => setPeople(Math.max(0, Math.min(MAX_COMBO, n)));
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!q.some((n) => n > 0)) return alert("Escolha pelo menos um ingresso.");
+    if (q === 0 && people === 0) return alert("Escolha pelo menos um ingresso.");
     setCode("PR26-" + Math.random().toString(36).slice(2, 8).toUpperCase());
   };
 
@@ -86,50 +105,72 @@ function Tickets() {
       <main className="tk">
         <h1>Ingressos</h1>
         <p className="sub">Pré Reveillon · 30/12/2026 · Espaço Aurora · 22h</p>
-        {lots.map((l, i) => {
-          const id = "lot-" + i;
-          const isOpen = !!open[i];
-          return (
-            <section className={"drawer" + (isOpen ? " open" : "")} key={l.name}>
-              <h2 className="drawer-title">
-                <button
-                  type="button"
-                  className="drawer-head"
-                  aria-expanded={isOpen}
-                  aria-controls={id}
-                  onClick={() => toggle(i)}
-                >
-                  <span className="drawer-id">
-                    <span className="drawer-name">{l.name}</span>
-                    <span className="drawer-price">{money(l.price)}</span>
-                  </span>
-                  <span className="drawer-right">
-                    {q[i] ? <span className="badge">{q[i]} selecionado{q[i]! > 1 ? "s" : ""}</span> : null}
-                    <Chev />
-                  </span>
+
+        <Drawer
+          i={0}
+          name="Pista"
+          priceLabel={money(PISTA_PRICE)}
+          badge={q ? `${q} selecionado${q > 1 ? "s" : ""}` : null}
+          open={!!open[0]}
+          onToggle={() => toggle(0)}
+        >
+          <p className="drawer-desc">Acesso à pista e food trucks</p>
+          <ul className="perks">{PISTA_PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
+          <div className="qty-row">
+            <span>Quantidade</span>
+            <div className="qty">
+              <button type="button" aria-label="Menos Pista" onClick={() => setQ(Math.max(0, q - 1))}>−</button>
+              <span>{q}</span>
+              <button type="button" aria-label="Mais Pista" onClick={() => setQ(Math.min(10, q + 1))}>+</button>
+            </div>
+          </div>
+        </Drawer>
+
+        <Drawer
+          i={1}
+          name="Combo"
+          priceLabel={people > 0 ? `${money(unit)} por pessoa` : "Quanto mais gente, menos por pessoa"}
+          badge={people ? `${people} pessoa${people > 1 ? "s" : ""}` : null}
+          open={!!open[1]}
+          onToggle={() => toggle(1)}
+        >
+          <p className="drawer-desc">
+            Junte a turma: adicione quantas pessoas quiser e o valor por pessoa cai a cada grupo maior.
+          </p>
+          <ul className="tiers">
+            {TIERS.map((t) => {
+              const active = people > 0 && tierFor(people).min === t.min;
+              return (
+                <li key={t.label} className={active ? "active" : ""}>
+                  <span>{t.label}</span>
+                  <b>{money(t.price)} <small>cada</small></b>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="qty-row">
+            <span>Pessoas no combo</span>
+            <div className="qty">
+              <button type="button" aria-label="Menos pessoas no combo" onClick={() => setPeopleTo(people - 1)}>−</button>
+              <span>{people}</span>
+              <button type="button" aria-label="Mais pessoas no combo" onClick={() => setPeopleTo(people + 1)}>+</button>
+            </div>
+          </div>
+          {people > 0 && (
+            <div className="combo-read">
+              <p className="line">
+                {money(unit)} <span>por pessoa · {money(comboTotal)} no total</span>
+              </p>
+              {saved > 0 && <p className="save">Você economiza {money(saved)} em relação ao valor de {money(TIERS[0]!.price)} por pessoa.</p>}
+              {next && (
+                <button type="button" className="hint" onClick={() => setPeopleTo(next.min)}>
+                  Faltam {missing} {missing === 1 ? "pessoa" : "pessoas"} para cada uma sair por {money(next.price)} — toque para fechar {next.min}.
                 </button>
-              </h2>
-              <div className="drawer-body" id={id} role="region" aria-label={l.name} inert={!isOpen}>
-                <div>
-                  <div className="drawer-inner">
-                    <p className="drawer-desc">{l.desc}</p>
-                    <ul className="perks">
-                      {l.perks.map((p) => <li key={p}>{p}</li>)}
-                    </ul>
-                    <div className="qty-row">
-                      <span>Quantidade</span>
-                      <div className="qty">
-                        <button type="button" aria-label={`Menos ${l.name}`} onClick={() => change(i, -1)}>−</button>
-                        <span>{q[i]}</span>
-                        <button type="button" aria-label={`Mais ${l.name}`} onClick={() => change(i, 1)}>+</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          );
-        })}
+              )}
+            </div>
+          )}
+        </Drawer>
+
         {code ? (
           <div className="ok">
             <h2>Compra confirmada! 🎆</h2>
