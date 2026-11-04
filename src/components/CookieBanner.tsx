@@ -18,6 +18,11 @@ export function CookieBanner() {
     }
   }, []);
 
+  useEffect(() => {
+    document.body.classList.toggle("has-cookies", show);
+    return () => document.body.classList.remove("has-cookies");
+  }, [show]);
+
   const decide = (c: Choice) => {
     try {
       localStorage.setItem(KEY, c);

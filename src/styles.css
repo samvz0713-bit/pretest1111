@@ -255,5 +255,10 @@ input:focus{outline:2px solid var(--violet)}
 .btn-ghost:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 @media (max-width:640px){.cookies{flex-direction:column;align-items:stretch;text-align:left}.cookies-actions{width:100%}.cookies-actions>*{flex:1;text-align:center}}
 @media (prefers-reduced-motion:reduce){.cookies{animation:none}}
+/* while the cookie bar is open, keep the bottom of the page clear of it */
+body.has-cookies .tk{padding-bottom:190px}
+body.has-cookies footer{padding-bottom:150px}
+body.has-cookies .hero{padding-bottom:150px}
+@media (max-width:640px){body.has-cookies .tk{padding-bottom:260px}body.has-cookies footer{padding-bottom:210px}body.has-cookies .hero{padding-bottom:200px}}
 
 
