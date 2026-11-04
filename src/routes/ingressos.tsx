@@ -20,6 +20,15 @@ const money = (v: number) => "R$ " + v.toFixed(2).replace(".", ",");
 const fmtCpf = (s: string) =>
   s.replace(/\D/g, "").slice(0, 11)
     .replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+const fmtPhone = (s: string) => {
+  const d = s.replace(/\D/g, "").slice(0, 11);
+  if (d.length < 3) return d;
+  const rest = d.slice(2);
+  return `(${d.slice(0, 2)}) ` + (rest.length > 8
+    ? rest.replace(/(\d{5})(\d)/, "$1-$2")
+    : rest.replace(/(\d{4})(\d)/, "$1-$2"));
+};
+
 
 const AVULSO_PRICE = 45;
 const AVULSO_PERKS = [
@@ -82,6 +91,8 @@ function Tickets() {
   const [people, setPeople] = useState(0);
   const [open, setOpen] = useState([true, false]);
   const [cpf, setCpf] = useState("");
+  const [phone, setPhone] = useState("");
+
   const [code, setCode] = useState<string | null>(null);
 
   const unit = people > 0 ? tierFor(people).price : TIERS[0]!.price;
@@ -176,12 +187,15 @@ function Tickets() {
             <h2>Compra confirmada! 🎆</h2>
             <p>Seu código de ingresso:</p>
             <div className="code">{code}</div>
-            <p className="note">Enviaremos os detalhes para o seu e-mail. Nos vemos na virada!</p>
+            <p className="note">Enviaremos os detalhes para o seu telefone. Nos vemos na virada!</p>
           </div>
         ) : (
           <form onSubmit={submit}>
             <label htmlFor="nm">Nome completo</label><input id="nm" required autoComplete="name" />
-            <label htmlFor="em">E-mail</label><input id="em" type="email" required autoComplete="email" />
+            <label htmlFor="tel">Telefone</label>
+            <input id="tel" type="tel" required inputMode="tel" autoComplete="tel" maxLength={15}
+              placeholder="(11) 91234-5678" value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} />
+
             <label htmlFor="cp">CPF</label>
             <input id="cp" required inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={cpf} onChange={(e) => setCpf(fmtCpf(e.target.value))} />
             <div className="total"><span>Total</span><b>{money(total)}</b></div>
