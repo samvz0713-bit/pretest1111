@@ -187,6 +187,10 @@ function Tickets() {
             <h2>Compra confirmada! 🎆</h2>
             <p>Seu código de ingresso:</p>
             <div className="code">{code}</div>
+            <p className="keep">
+              <span aria-hidden="true">🎫</span>
+              <span><b>Guarde este código</b>, pois ele é a sua entrada para 2027.</span>
+            </p>
             <p className="note">Enviaremos os detalhes para o seu telefone. Nos vemos na virada!</p>
           </div>
         ) : (
