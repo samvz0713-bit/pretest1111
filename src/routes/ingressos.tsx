@@ -6,9 +6,9 @@ export const Route = createFileRoute("/ingressos")({
   head: () => ({
     meta: [
       { title: "Ingressos · Pré Réveillon 2026" },
-      { name: "description", content: "Compre seu ingresso Pista ou monte um combo: quanto mais gente, menor o valor por pessoa." },
+      { name: "description", content: "Compre seu ingresso avulso ou monte um combo: quanto mais gente, menor o valor por pessoa." },
       { property: "og:title", content: "Ingressos · Pré Réveillon 2026" },
-      { property: "og:description", content: "Pista R$ 90,00 e combo com desconto progressivo por pessoa." },
+      { property: "og:description", content: "Avulso R$ 90,00 e combo com desconto progressivo por pessoa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -21,8 +21,8 @@ const fmtCpf = (s: string) =>
   s.replace(/\D/g, "").slice(0, 11)
     .replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 
-const PISTA_PRICE = 90;
-const PISTA_PERKS = [
+const AVULSO_PRICE = 90;
+const AVULSO_PERKS = [
   "Entrada na pista principal",
   "Food trucks abertos a noite toda",
   "Bar de bebidas à la carte",
@@ -86,7 +86,7 @@ function Tickets() {
 
   const unit = people > 0 ? tierFor(people).price : TIERS[0]!.price;
   const comboTotal = people * unit;
-  const total = q * PISTA_PRICE + comboTotal;
+  const total = q * AVULSO_PRICE + comboTotal;
   const saved = people * (TIERS[0]!.price - unit);
   const next = nextTier(people);
   const missing = next ? next.min - people : 0;
@@ -108,20 +108,20 @@ function Tickets() {
 
         <Drawer
           i={0}
-          name="Pista"
-          priceLabel={money(PISTA_PRICE)}
+          name="Avulso"
+          priceLabel={money(AVULSO_PRICE)}
           badge={q ? `${q} selecionado${q > 1 ? "s" : ""}` : null}
           open={!!open[0]}
           onToggle={() => toggle(0)}
         >
           <p className="drawer-desc">Acesso à pista e food trucks</p>
-          <ul className="perks">{PISTA_PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
+          <ul className="perks">{AVULSO_PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
           <div className="qty-row">
             <span>Quantidade</span>
             <div className="qty">
-              <button type="button" aria-label="Menos Pista" onClick={() => setQ(Math.max(0, q - 1))}>−</button>
+              <button type="button" aria-label="Menos Avulso" onClick={() => setQ(Math.max(0, q - 1))}>−</button>
               <span>{q}</span>
-              <button type="button" aria-label="Mais Pista" onClick={() => setQ(Math.min(10, q + 1))}>+</button>
+              <button type="button" aria-label="Mais Avulso" onClick={() => setQ(Math.min(10, q + 1))}>+</button>
             </div>
           </div>
         </Drawer>
