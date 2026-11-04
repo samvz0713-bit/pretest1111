@@ -199,3 +199,30 @@ input:focus{outline:2px solid var(--violet)}
 .ok h2{color:var(--gold);font-size:2.4rem}
 .ok .code{font-family:"Bebas Neue",Impact,sans-serif;font-size:2rem;letter-spacing:.2em;margin:10px 0}
 .note{color:var(--muted);font-size:.8rem;margin-top:12px}
+/* gavetas de ingressos */
+.drawer{margin-top:18px}
+.drawer-title{margin:0;font:inherit}
+.drawer-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;cursor:pointer;color:var(--text);font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;transition:border-color .2s,background .2s}
+.drawer-head:hover{border-color:var(--gold)}
+.drawer-head:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+.drawer.open .drawer-head{border-color:var(--gold);border-radius:18px 18px 0 0}
+.drawer-id{display:flex;flex-direction:column;gap:4px}
+.drawer-name{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.8rem;letter-spacing:.05em;line-height:1}
+.drawer-price{color:var(--gold);font-weight:600;font-size:1.1rem}
+.drawer-right{display:flex;align-items:center;gap:12px;flex:none}
+.badge{border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:4px 12px;font-size:.78rem;white-space:nowrap}
+.chev{width:22px;height:22px;color:var(--gold);transition:transform .3s ease;flex:none}
+.drawer.open .chev{transform:rotate(180deg)}
+.drawer-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease;background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;overflow:hidden}
+.drawer.open .drawer-body{grid-template-rows:1fr}
+.drawer-body>div{min-height:0;overflow:hidden}
+.drawer-inner{padding:6px 22px 22px;opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .3s ease}
+.drawer.open .drawer-inner{opacity:1;transform:none}
+.drawer-desc{color:var(--text);margin:6px 0 14px}
+.perks{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:9px}
+.perks li{position:relative;padding-left:24px;color:var(--muted);font-size:.95rem}
+.perks li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--pink))}
+.qty-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.qty-row>span{color:var(--muted);font-size:.9rem;letter-spacing:.06em;text-transform:uppercase}
+@media (max-width:520px){.drawer-name{font-size:1.5rem}.drawer-head{padding:16px 18px}.drawer-inner{padding:4px 18px 18px}}
+
