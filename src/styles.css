@@ -240,5 +240,20 @@ input:focus{outline:2px solid var(--violet)}
 .hint:hover{background:rgba(255,201,77,.1)}
 .hint:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 @media (max-width:520px){.tiers li{font-size:.88rem}.hint{font-size:.84rem}}
+/* aviso de reembolso */
+.refund{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:13px 15px;border:1px solid var(--line);border-left:3px solid var(--pink);border-radius:12px;background:rgba(255,61,139,.06);color:var(--muted);font-size:.88rem;line-height:1.5}
+.refund b{color:var(--pink)}
+/* cookies */
+.cookies{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 5vw;background:rgba(18,14,43,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);box-shadow:0 -20px 45px rgba(0,0,0,.5);animation:cookie-up .35s ease both}
+@keyframes cookie-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.cookies-txt{margin:0;max-width:62ch;color:var(--muted);font-size:.9rem;line-height:1.5}
+.cookies-txt b{color:var(--gold);margin-right:6px}
+.cookies-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-sm{padding:10px 20px;font-size:.92rem}
+.btn-ghost{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:10px 18px;font:.92rem Inter,sans-serif;cursor:pointer;transition:border-color .2s}
+.btn-ghost:hover{border-color:var(--gold)}
+.btn-ghost:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+@media (max-width:640px){.cookies{flex-direction:column;align-items:stretch;text-align:left}.cookies-actions{width:100%}.cookies-actions>*{flex:1;text-align:center}}
+@media (prefers-reduced-motion:reduce){.cookies{animation:none}}
 
 
