@@ -161,7 +161,7 @@ function Tickets() {
               <p className="line">
                 {money(unit)} <span>por pessoa · {money(comboTotal)} no total</span>
               </p>
-              {saved > 0 && <p className="save">Você economiza {money(saved)} compared ao valor de {money(TIERS[0]!.price)}.</p>}
+              {saved > 0 && <p className="save">Você economiza {money(saved)} em relação ao valor de {money(TIERS[0]!.price)} por pessoa.</p>}
               {next && (
                 <button type="button" className="hint" onClick={() => setPeopleTo(next.min)}>
                   Faltam {missing} {missing === 1 ? "pessoa" : "pessoas"} para cada uma sair por {money(next.price)} — toque para fechar {next.min}.
