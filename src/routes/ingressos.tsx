@@ -8,7 +8,7 @@ export const Route = createFileRoute("/ingressos")({
       { title: "Ingressos · Pré Réveillon 2026" },
       { name: "description", content: "Compre seu ingresso avulso ou monte um combo: quanto mais gente, menor o valor por pessoa." },
       { property: "og:title", content: "Ingressos · Pré Réveillon 2026" },
-      { property: "og:description", content: "Avulso R$ 90,00 e combo com desconto progressivo por pessoa." },
+      { property: "og:description", content: "Avulso R$ 45,00 e combo com desconto progressivo por pessoa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -21,7 +21,7 @@ const fmtCpf = (s: string) =>
   s.replace(/\D/g, "").slice(0, 11)
     .replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 
-const AVULSO_PRICE = 90;
+const AVULSO_PRICE = 45;
 const AVULSO_PERKS = [
   "Entrada na pista principal",
   "Food trucks abertos a noite toda",
@@ -31,10 +31,10 @@ const AVULSO_PERKS = [
 
 /** Preço por pessoa no combo: cai conforme o grupo cresce. */
 const TIERS = [
-  { min: 1, price: 90, label: "1 a 2 pessoas" },
-  { min: 3, price: 80, label: "3 a 5 pessoas" },
-  { min: 6, price: 70, label: "6 a 9 pessoas" },
-  { min: 10, price: 60, label: "10 pessoas ou mais" },
+  { min: 1, price: 45, label: "1 a 2 pessoas" },
+  { min: 3, price: 40, label: "3 a 5 pessoas" },
+  { min: 6, price: 35, label: "6 a 9 pessoas" },
+  { min: 10, price: 30, label: "10 pessoas ou mais" },
 ];
 const MAX_COMBO = 40;
 const tierFor = (n: number) => TIERS.filter((t) => n >= t.min).at(-1) ?? TIERS[0]!;
