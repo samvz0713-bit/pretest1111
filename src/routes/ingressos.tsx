@@ -200,6 +200,10 @@ function Tickets() {
             <input id="cp" required inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={cpf} onChange={(e) => setCpf(fmtCpf(e.target.value))} />
             <div className="total"><span>Total</span><b>{money(total)}</b></div>
             <button className="btn" type="submit" style={{ width: "100%" }}>Finalizar compra</button>
+            <p className="refund">
+              <span aria-hidden="true">⚠️</span>
+              <span><b>Não aceitamos reembolso.</b> Depois de finalizar a compra, o valor pago não é devolvido.</span>
+            </p>
             <p className="note">Demonstração: nenhum pagamento real é processado nesta página.</p>
           </form>
         )}
