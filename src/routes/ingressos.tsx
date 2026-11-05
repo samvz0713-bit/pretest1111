@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { AVULSO_PRICE, MAX_AVULSO, MAX_COMBO, TIERS, nextTier, tierFor } from "@/lib/pricing";
+import { checkOrder, createPixOrder } from "@/lib/orders.functions";
 import { Nav } from "@/components/Nav";
 
 export const Route = createFileRoute("/ingressos")({
@@ -30,24 +33,12 @@ const fmtPhone = (s: string) => {
 };
 
 
-const AVULSO_PRICE = 45;
 const AVULSO_PERKS = [
   "Entrada na pista principal",
   "Food trucks abertos a noite toda",
   "Bar de bebidas à la carte",
   "Banheiros e guarda-volumes",
 ];
-
-/** Preço por pessoa no combo: cai conforme o grupo cresce. */
-const TIERS = [
-  { min: 1, price: 45, label: "1 a 2 pessoas" },
-  { min: 3, price: 40, label: "3 a 5 pessoas" },
-  { min: 6, price: 35, label: "6 a 9 pessoas" },
-  { min: 10, price: 30, label: "10 pessoas ou mais" },
-];
-const MAX_COMBO = 40;
-const tierFor = (n: number) => TIERS.filter((t) => n >= t.min).at(-1) ?? TIERS[0]!;
-const nextTier = (n: number) => TIERS.find((t) => t.min > n);
 
 function Chev() {
   return (
@@ -93,7 +84,26 @@ function Tickets() {
   const [cpf, setCpf] = useState("");
   const [phone, setPhone] = useState("");
 
+  const [name, setName] = useState("");
   const [code, setCode] = useState<string | null>(null);
+  const [pix, setPix] = useState<{ orderId: string; total: number; qr: string; qrBase64: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const createFn = useServerFn(createPixOrder);
+  const checkFn = useServerFn(checkOrder);
+
+  useEffect(() => {
+    if (!pix || code) return;
+    const t = setInterval(async () => {
+      try {
+        const r = await checkFn({ data: { orderId: pix.orderId } });
+        if (r.status === "paid" && r.code) setCode(r.code);
+        else if (r.status !== "pending") { setErr("O pagamento não foi concluído. Tente de novo."); setPix(null); }
+      } catch { /* tenta de novo no próximo ciclo */ }
+    }, 5000);
+    return () => clearInterval(t);
+  }, [pix, code, checkFn]);
 
   const unit = people > 0 ? tierFor(people).price : TIERS[0]!.price;
   const comboTotal = people * unit;
@@ -104,10 +114,15 @@ function Tickets() {
 
   const toggle = (i: number) => setOpen((p) => p.map((v, j) => (j === i ? !v : v)));
   const setPeopleTo = (n: number) => setPeople(Math.max(0, Math.min(MAX_COMBO, n)));
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (q === 0 && people === 0) return alert("Escolha pelo menos um ingresso.");
-    setCode("PR26-" + Math.random().toString(36).slice(2, 8).toUpperCase());
+    if (q === 0 && people === 0) return setErr("Escolha pelo menos um ingresso.");
+    setBusy(true); setErr(null);
+    try {
+      setPix(await createFn({ data: { name, phone, cpf, avulso: q, people } }));
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : "Não foi possível gerar o Pix.");
+    } finally { setBusy(false); }
   };
 
   return (
@@ -132,7 +147,7 @@ function Tickets() {
             <div className="qty">
               <button type="button" aria-label="Menos Avulso" onClick={() => setQ(Math.max(0, q - 1))}>−</button>
               <span>{q}</span>
-              <button type="button" aria-label="Mais Avulso" onClick={() => setQ(Math.min(10, q + 1))}>+</button>
+              <button type="button" aria-label="Mais Avulso" onClick={() => setQ(Math.min(MAX_AVULSO, q + 1))}>+</button>
             </div>
           </div>
         </Drawer>
@@ -193,9 +208,23 @@ function Tickets() {
             </p>
             <p className="note">Enviaremos os detalhes para o seu telefone. Nos vemos na virada!</p>
           </div>
+        ) : pix ? (
+          <div className="ok pix">
+            <h2>Pague com Pix</h2>
+            <p>Total: <b>{money(pix.total)}</b></p>
+            {pix.qrBase64 && <img className="pix-qr" src={`data:image/png;base64,${pix.qrBase64}`} alt="QR Code Pix" />}
+            <p>Ou copie o código Pix:</p>
+            <textarea className="pix-code" readOnly value={pix.qr} rows={3} />
+            <button type="button" className="btn" style={{ width: "100%" }}
+              onClick={() => { void navigator.clipboard.writeText(pix.qr); setCopied(true); }}>
+              {copied ? "Código copiado!" : "Copiar código Pix"}
+            </button>
+            <p className="note">Aguardando pagamento… esta tela muda sozinha assim que o Pix for confirmado.</p>
+          </div>
         ) : (
           <form onSubmit={submit}>
-            <label htmlFor="nm">Nome completo</label><input id="nm" required autoComplete="name" />
+            <label htmlFor="nm">Nome completo</label>
+            <input id="nm" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
             <label htmlFor="tel">Telefone</label>
             <input id="tel" type="tel" required inputMode="tel" autoComplete="tel" maxLength={15}
               placeholder="(11) 91234-5678" value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} />
@@ -203,12 +232,15 @@ function Tickets() {
             <label htmlFor="cp">CPF</label>
             <input id="cp" required inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={cpf} onChange={(e) => setCpf(fmtCpf(e.target.value))} />
             <div className="total"><span>Total</span><b>{money(total)}</b></div>
-            <button className="btn" type="submit" style={{ width: "100%" }}>Finalizar compra</button>
+            {err && <p className="refund" role="alert"><span>{err}</span></p>}
+            <button className="btn" type="submit" style={{ width: "100%" }} disabled={busy}>
+              {busy ? "Gerando Pix…" : "Finalizar compra"}
+            </button>
             <p className="refund">
               <span aria-hidden="true">⚠️</span>
               <span><b>Não aceitamos reembolso.</b> Depois de finalizar a compra, o valor pago não é devolvido.</span>
             </p>
-            <p className="note">Demonstração: nenhum pagamento real é processado nesta página.</p>
+            <p className="note">Pagamento via Pix processado pelo Mercado Pago.</p>
           </form>
         )}
       </main>
