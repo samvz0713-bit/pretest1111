@@ -33,6 +33,7 @@ const fmtPhone = (s: string) => {
 };
 
 
+const PIX_KEY = "fdb10267-3227-40d4-ae8c-33b56ccac538";
 const AVULSO_PERKS = [
   "Entrada na pista principal",
   "Food trucks abertos a noite toda",
@@ -219,6 +220,10 @@ function Tickets() {
               onClick={() => { void navigator.clipboard.writeText(pix.qr); setCopied(true); }}>
               {copied ? "Código copiado!" : "Copiar código Pix"}
             </button>
+            <p>Chave Pix (aleatória):</p>
+            <div className="code" style={{ fontSize: 14, wordBreak: "break-all" }}>{PIX_KEY}</div>
+            <button type="button" className="btn" style={{ width: "100%", marginTop: 8 }}
+              onClick={() => void navigator.clipboard.writeText(PIX_KEY)}>Copiar chave Pix</button>
             <p className="note">Aguardando pagamento… esta tela muda sozinha assim que o Pix for confirmado.</p>
           </div>
         ) : (
