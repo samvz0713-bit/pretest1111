@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Orders live in `public.orders`, accessed only by server functions with the admin client (no RLS policies); prices are recomputed server-side from `src/lib/pricing.ts` so the browser can't change totals.
+- Mercado Pago Pix payments are confirmed by polling the payment status from `checkOrder`; the ticket code is only issued after `approved`.
