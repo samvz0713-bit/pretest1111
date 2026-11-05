@@ -14,7 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          avulso_qty: number
+          combo_people: number
+          cpf: string
+          created_at: string
+          id: string
+          mp_payment_id: string | null
+          name: string
+          paid_at: string | null
+          phone: string
+          pix_qr: string | null
+          pix_qr_base64: string | null
+          status: string
+          ticket_code: string | null
+          total: number
+        }
+        Insert: {
+          avulso_qty?: number
+          combo_people?: number
+          cpf: string
+          created_at?: string
+          id?: string
+          mp_payment_id?: string | null
+          name: string
+          paid_at?: string | null
+          phone: string
+          pix_qr?: string | null
+          pix_qr_base64?: string | null
+          status?: string
+          ticket_code?: string | null
+          total: number
+        }
+        Update: {
+          avulso_qty?: number
+          combo_people?: number
+          cpf?: string
+          created_at?: string
+          id?: string
+          mp_payment_id?: string | null
+          name?: string
+          paid_at?: string | null
+          phone?: string
+          pix_qr?: string | null
+          pix_qr_base64?: string | null
+          status?: string
+          ticket_code?: string | null
+          total?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
