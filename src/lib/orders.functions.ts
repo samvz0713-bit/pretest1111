@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { MAX_AVULSO, MAX_COMBO, orderTotal } from "./pricing";
 
@@ -29,10 +31,13 @@ export const createPixOrder = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const total = orderTotal(data.avulso, data.people);
     const cpf = data.cpf.replace(/\D/g, "");
+    let userId: string | null = null;
+    const bearer = getRequestHeader("authorization")?.replace(/^Bearer /i, "");
+    if (bearer) userId = (await supabaseAdmin.auth.getUser(bearer)).data.user?.id ?? null;
 
     const { data: order, error } = await supabaseAdmin.from("orders").insert({
       name: data.name, phone: data.phone.replace(/\D/g, ""), cpf,
-      avulso_qty: data.avulso, combo_people: data.people, total,
+      avulso_qty: data.avulso, combo_people: data.people, total, user_id: userId,
     }).select("id").single();
     if (error || !order) throw new Error("Não foi possível criar o pedido.");
 
@@ -94,4 +99,14 @@ export const checkOrder = createServerFn({ method: "POST" })
       return { status: p.status, code: null };
     }
     return { status: "pending", code: null };
+  });
+
+export const listMyOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.from("orders")
+      .select("id, created_at, total, status, avulso_qty, combo_people, ticket_code")
+      .eq("user_id", context.userId).order("created_at", { ascending: false });
+    if (error) throw new Error("Não foi possível carregar o histórico.");
+    return data;
   });
