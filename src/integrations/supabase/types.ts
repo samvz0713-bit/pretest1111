@@ -30,6 +30,7 @@ export type Database = {
           status: string
           ticket_code: string | null
           total: number
+          user_id: string | null
         }
         Insert: {
           avulso_qty?: number
@@ -46,6 +47,7 @@ export type Database = {
           status?: string
           ticket_code?: string | null
           total: number
+          user_id?: string | null
         }
         Update: {
           avulso_qty?: number
@@ -62,6 +64,7 @@ export type Database = {
           status?: string
           ticket_code?: string | null
           total?: number
+          user_id?: string | null
         }
         Relationships: []
       }
