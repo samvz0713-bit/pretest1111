@@ -9,7 +9,6 @@ export function Nav() {
       <div>
         <Link to="/">Início</Link>
         {user ? <Link to="/conta">Minha conta</Link> : <Link to="/auth">Entrar</Link>}
-        <Link className="btn" to="/ingressos" style={{ padding: "9px 20px" }}>Ingressos</Link>
       </div>
     </nav>
   );
