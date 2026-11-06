@@ -268,3 +268,6 @@ body.has-cookies .hero{padding-bottom:150px}
 
 .pix-qr{display:block;width:220px;max-width:100%;margin:12px auto;background:#fff;padding:8px;border-radius:12px}
 .pix-code{width:100%;font-size:12px;margin:8px 0 12px;word-break:break-all;resize:none}
+
+.orders{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px}
+.orders .ok{margin:0}
