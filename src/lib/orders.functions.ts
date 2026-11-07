@@ -3,6 +3,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { MAX_AVULSO, MAX_COMBO, orderTotal } from "./pricing";
+import { reservationDeadline } from './inventory';
 
 const MP = "https://api.mercadopago.com/v1/payments";
 
@@ -28,6 +29,8 @@ export const createPixOrder = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const token = mpToken();
+    const { reconcileExpiredReservations } = await import('./inventory.server');
+    await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const total = orderTotal(data.avulso, data.people);
     const cpf = data.cpf.replace(/\D/g, "");
@@ -38,11 +41,14 @@ export const createPixOrder = createServerFn({ method: "POST" })
     const { data: order, error } = await supabaseAdmin.from("orders").insert({
       name: data.name, phone: data.phone.replace(/\D/g, ""), cpf,
       avulso_qty: data.avulso, combo_people: data.people, total, user_id: userId,
-    }).select("id").single();
+    }).select("id, reservation_expires_at").single();
+    if (error?.message.includes('TICKETS_UNAVAILABLE')) throw new Error('Não há entradas suficientes disponíveis. Reduza a quantidade ou aguarde uma reserva expirar.');
     if (error || !order) throw new Error("Não foi possível criar o pedido.");
+    const expiresAt = order.reservation_expires_at ?? reservationDeadline(Date.now());
 
     const [first, ...rest] = data.name.split(" ");
-    const res = await fetch(MP, {
+    let res: Response;
+    try { res = await fetch(MP, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Idempotency-Key": order.id },
       body: JSON.stringify({
@@ -56,7 +62,10 @@ export const createPixOrder = createServerFn({ method: "POST" })
           identification: { type: "CPF", number: cpf },
         },
       }),
-    });
+    }); } catch {
+      // A timeout may still have created a payment: retain stock rather than oversell.
+      throw new Error('Não foi possível confirmar a criação do Pix. Sua reserva expira em 15 minutos.');
+    }
     if (!res.ok) {
       console.error(`Mercado Pago [${res.status}]: ${await res.text()}`);
       await supabaseAdmin.from("orders").update({ status: "failed" }).eq("id", order.id);
@@ -71,12 +80,14 @@ export const createPixOrder = createServerFn({ method: "POST" })
       mp_payment_id: String(p.id), pix_qr: td.qr_code ?? null, pix_qr_base64: td.qr_code_base64 ?? null,
     }).eq("id", order.id);
 
-    return { orderId: order.id, total, qr: td.qr_code ?? "", qrBase64: td.qr_code_base64 ?? "" };
+    return { orderId: order.id, total, qr: td.qr_code ?? "", qrBase64: td.qr_code_base64 ?? "", expiresAt };
   });
 
 export const checkOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
+    const { reconcileExpiredReservations } = await import('./inventory.server');
+    await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: o } = await supabaseAdmin.from("orders")
       .select("status, mp_payment_id, ticket_code").eq("id", data.orderId).single();
@@ -110,3 +121,24 @@ export const listMyOrders = createServerFn({ method: "GET" })
     if (error) throw new Error("Não foi possível carregar o histórico.");
     return data;
   });
+
+export const getTicketAvailability = createServerFn({ method: 'GET' }).handler(async () => {
+  const { reconcileExpiredReservations } = await import('./inventory.server');
+  await reconcileExpiredReservations();
+  const { createClient } = await import('@supabase/supabase-js');
+  const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const url = process.env['SUPABASE_URL'];
+  if (!key || !url) throw new Error('Não foi possível consultar os ingressos.');
+  const client = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => {
+      const headers = new Headers(init?.headers);
+      if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) headers.delete('Authorization');
+      headers.set('apikey', key);
+      return fetch(input, { ...init, headers });
+    } },
+  });
+  const { data, error } = await client.rpc('ticket_availability');
+  if (error) throw new Error('Não foi possível consultar os ingressos.');
+  return { available: Number(data) };
+});
