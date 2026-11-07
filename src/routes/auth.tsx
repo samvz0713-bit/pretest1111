@@ -43,7 +43,7 @@ function AuthPage() {
     setBusy(false);
   };
 
-  const social = async (p: "google" | "lovable") => {
+  const social = async (p: "google") => {
     const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
     if (r.error) return setMsg("Não foi possível entrar. Tente de novo.");
     if (r.redirected) return;
@@ -68,9 +68,6 @@ function AuthPage() {
           </button>
           <button type="button" className="btn" style={{ width: "100%", marginTop: 10 }} onClick={() => void social("google")}>
             Continuar com Google
-          </button>
-          <button type="button" className="lovable-auth-button" style={{ width: "100%", marginTop: 10 }} onClick={() => void social("lovable")}>
-            Continue with Lovable
           </button>
           <p className="note" style={{ marginTop: 16 }}>
             {mode === "in" ? "Ainda não tem conta? " : "Já tem conta? "}
