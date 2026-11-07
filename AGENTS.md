@@ -8,5 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
-- Orders live in `public.orders`, accessed only by server functions with the admin client (no RLS policies); prices are recomputed server-side from `src/lib/pricing.ts` so the browser can't change totals.
+- Orders live in `public.orders`; privileged checkout writes use server functions and account reads use owner-scoped RLS. Prices are recomputed server-side from `src/lib/pricing.ts` so the browser cannot change totals.
 - Mercado Pago Pix payments are confirmed by polling the payment status from `checkOrder`; the ticket code is only issued after `approved`.
+- Inventory is enforced by a database trigger with a shared row lock; pending and paid orders consume entries, and expired reservations release stock only after Mercado Pago confirms cancellation or another terminal unpaid status, preventing late-payment overselling.
+- Public availability exposes only an aggregate via a restricted security-definer function; inventory rules live in `src/lib/inventory.ts` and provider reconciliation in a server-only helper.

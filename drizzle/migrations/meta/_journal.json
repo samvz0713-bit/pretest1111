@@ -15,6 +15,13 @@
       "when": 1793924539370,
       "tag": "0001_orders_user",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794031118798,
+      "tag": "0002_ticket_inventory_reservations",
+      "breakpoints": true
     }
   ]
 }

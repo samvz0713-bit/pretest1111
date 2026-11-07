@@ -21,12 +21,14 @@ export type Database = {
           cpf: string
           created_at: string
           id: string
+          inventory_managed: boolean
           mp_payment_id: string | null
           name: string
           paid_at: string | null
           phone: string
           pix_qr: string | null
           pix_qr_base64: string | null
+          reservation_expires_at: string | null
           status: string
           ticket_code: string | null
           total: number
@@ -38,12 +40,14 @@ export type Database = {
           cpf: string
           created_at?: string
           id?: string
+          inventory_managed?: boolean
           mp_payment_id?: string | null
           name: string
           paid_at?: string | null
           phone: string
           pix_qr?: string | null
           pix_qr_base64?: string | null
+          reservation_expires_at?: string | null
           status?: string
           ticket_code?: string | null
           total: number
@@ -55,16 +59,33 @@ export type Database = {
           cpf?: string
           created_at?: string
           id?: string
+          inventory_managed?: boolean
           mp_payment_id?: string | null
           name?: string
           paid_at?: string | null
           phone?: string
           pix_qr?: string | null
           pix_qr_base64?: string | null
+          reservation_expires_at?: string | null
           status?: string
           ticket_code?: string | null
           total?: number
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      ticket_inventory: {
+        Row: {
+          capacity: number
+          id: boolean
+        }
+        Insert: {
+          capacity?: number
+          id?: boolean
+        }
+        Update: {
+          capacity?: number
+          id?: boolean
         }
         Relationships: []
       }
@@ -73,7 +94,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ticket_availability: { Args: never; Returns: number }
     }
     Enums: {
       [_ in never]: never
