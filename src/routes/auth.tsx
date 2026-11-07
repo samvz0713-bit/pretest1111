@@ -63,7 +63,7 @@ function AuthPage() {
           <input id="pw" type="password" required minLength={6}
             autoComplete={mode === "in" ? "current-password" : "new-password"} value={pw} onChange={(e) => setPw(e.target.value)} />
           {msg && <p className="note" role="alert">{msg}</p>}
-          <button className="btn" type="submit" style={{ width: "100%" }} disabled={busy}>
+          <button className="btn" type="submit" style={{ width: "100%", marginTop: 20 }} disabled={busy}>
             {mode === "in" ? "Entrar" : "Criar conta"}
           </button>
           <button type="button" className="btn" style={{ width: "100%", marginTop: 10 }} onClick={() => void social("google")}>
