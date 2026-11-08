@@ -11,15 +11,24 @@ export async function reconcileExpiredReservations() {
     .eq('status', 'pending').eq('inventory_managed', true)
     .lte('reservation_expires_at', new Date().toISOString()).limit(50);
   await Promise.all((data ?? []).map(async (order) => {
-    // A missing provider id might mean creation is still in flight. Never release blindly.
-    if (!order.mp_payment_id) return;
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const response = await fetch(`${MP}/${order.mp_payment_id}`, { headers });
+      let paymentId = order.mp_payment_id;
+      if (!paymentId) {
+        // Recover payments whose creation response or database save was interrupted.
+        const search = await fetch(`${MP}/search?external_reference=${encodeURIComponent(order.id)}`, { headers });
+        if (!search.ok) return;
+        const found = await search.json() as { results?: { id: number }[] };
+        const recovered = found.results?.[0];
+        if (!recovered) return; // Absence is not proof that the provider never created it.
+        paymentId = String(recovered.id);
+        await supabaseAdmin.from('orders').update({ mp_payment_id: paymentId }).eq('id', order.id);
+      }
+      const response = await fetch(`${MP}/${paymentId}`, { headers });
       if (!response.ok) return;
       let payment = await response.json() as { status: string };
       if (payment.status === 'pending') {
-        const cancel = await fetch(`${MP}/${order.mp_payment_id}`, {
+        const cancel = await fetch(`${MP}/${paymentId}`, {
           method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: 'cancelled' }),
         });

@@ -1,11 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import { AVULSO_PRICE, MAX_AVULSO, MAX_COMBO, TIERS, nextTier, tierFor } from "@/lib/pricing";
-import { checkOrder, createPixOrder } from "@/lib/orders.functions";
+import { checkOrder, createPixOrder, getTicketAvailability } from "@/lib/orders.functions";
 import { Nav } from "@/components/Nav";
+import { Button } from '@/components/ui/button';
+
+const availabilityOptions = queryOptions({
+  queryKey: ['ticket-availability'], queryFn: () => getTicketAvailability(), refetchInterval: 15000,
+});
 
 export const Route = createFileRoute("/ingressos")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(availabilityOptions),
   head: () => ({
     meta: [
       { title: "Ingressos · Pré Réveillon 2026" },
@@ -78,6 +85,7 @@ function Drawer(props: {
 }
 
 function Tickets() {
+  const { data: stock, refetch: refreshStock } = useSuspenseQuery(availabilityOptions);
   const [q, setQ] = useState(0);
   const [people, setPeople] = useState(0);
   const [open, setOpen] = useState([true, false]);
@@ -86,7 +94,8 @@ function Tickets() {
 
   const [name, setName] = useState("");
   const [code, setCode] = useState<string | null>(null);
-  const [pix, setPix] = useState<{ orderId: string; total: number; qr: string; qrBase64: string } | null>(null);
+  const [pix, setPix] = useState<{ orderId: string; total: number; qr: string; qrBase64: string; expiresAt: string } | null>(null);
+  const [now, setNow] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -94,34 +103,49 @@ function Tickets() {
   const checkFn = useServerFn(checkOrder);
 
   useEffect(() => {
+    if (!pix) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [pix]);
+
+  useEffect(() => {
     if (!pix || code) return;
     const t = setInterval(async () => {
       try {
         const r = await checkFn({ data: { orderId: pix.orderId } });
         if (r.status === "paid" && r.code) setCode(r.code);
-        else if (r.status !== "pending") { setErr("O pagamento não foi concluído. Tente de novo."); setPix(null); }
+        else if (r.status !== "pending") { setErr(r.status === 'expired' ? 'Sua reserva de 15 minutos expirou. Selecione as entradas novamente.' : "O pagamento não foi concluído. Tente de novo."); setPix(null); void refreshStock(); }
       } catch { /* tenta de novo no próximo ciclo */ }
     }, 5000);
     return () => clearInterval(t);
-  }, [pix, code, checkFn]);
+  }, [pix, code, checkFn, refreshStock]);
 
-  const unit = people > 0 ? tierFor(people).price : TIERS[0]!.price;
+  const basePrice = TIERS[0]?.price ?? AVULSO_PRICE;
+  const unit = people > 0 ? tierFor(people).price : basePrice;
   const comboTotal = people * unit;
   const total = q * AVULSO_PRICE + comboTotal;
-  const saved = people * (TIERS[0]!.price - unit);
+  const saved = people * (basePrice - unit);
+  const soldOut = stock.available === 0;
+  const overStock = q + people > stock.available;
+  const secondsLeft = pix ? Math.max(0, Math.ceil((Date.parse(pix.expiresAt) - now) / 1000)) : 0;
+  const countdown = `${Math.floor(secondsLeft / 60).toString().padStart(2, '0')}:${(secondsLeft % 60).toString().padStart(2, '0')}`;
   const next = nextTier(people);
   const missing = next ? next.min - people : 0;
 
   const toggle = (i: number) => setOpen((p) => p.map((v, j) => (j === i ? !v : v)));
-  const setPeopleTo = (n: number) => setPeople(Math.max(0, Math.min(MAX_COMBO, n)));
+  const setPeopleTo = (n: number) => setPeople(Math.max(0, Math.min(MAX_COMBO, stock.available - q, n)));
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (q === 0 && people === 0) return setErr("Escolha pelo menos um ingresso.");
+    if (soldOut || overStock) return setErr('Não há entradas suficientes disponíveis.');
     setBusy(true); setErr(null);
     try {
       setPix(await createFn({ data: { name, phone, cpf, avulso: q, people } }));
+      void refreshStock();
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : "Não foi possível gerar o Pix.");
+      void refreshStock();
     } finally { setBusy(false); }
   };
 
@@ -131,6 +155,8 @@ function Tickets() {
       <main className="tk">
         <h1>Ingressos</h1>
         <p className="sub">Pré Reveillon · 30/12/2026 · Espaço Aurora · 22h</p>
+        <p className="keep" role="status">{soldOut ? <b>Ingressos esgotados no momento</b> : <b>{stock.available} entradas disponíveis</b>}</p>
+        {soldOut && <p className="note">Entradas podem voltar a ficar disponíveis quando reservas não pagas expirarem.</p>}
 
         <Drawer
           i={0}
@@ -147,7 +173,7 @@ function Tickets() {
             <div className="qty">
               <button type="button" aria-label="Menos Avulso" onClick={() => setQ(Math.max(0, q - 1))}>−</button>
               <span>{q}</span>
-              <button type="button" aria-label="Mais Avulso" onClick={() => setQ(Math.min(MAX_AVULSO, q + 1))}>+</button>
+              <Button variant="ghost" size="icon" type="button" aria-label="Mais Avulso" disabled={!!pix || !!code || q >= MAX_AVULSO || q + people >= stock.available} onClick={() => setQ(Math.min(MAX_AVULSO, stock.available - people, q + 1))}>+</Button>
             </div>
           </div>
         </Drawer>
@@ -179,7 +205,7 @@ function Tickets() {
             <div className="qty">
               <button type="button" aria-label="Menos pessoas no combo" onClick={() => setPeopleTo(people - 1)}>−</button>
               <span>{people}</span>
-              <button type="button" aria-label="Mais pessoas no combo" onClick={() => setPeopleTo(people + 1)}>+</button>
+              <Button variant="ghost" size="icon" type="button" aria-label="Mais pessoas no combo" disabled={!!pix || !!code || people >= MAX_COMBO || q + people >= stock.available} onClick={() => setPeopleTo(people + 1)}>+</Button>
             </div>
           </div>
           {people > 0 && (
@@ -187,9 +213,9 @@ function Tickets() {
               <p className="line">
                 {money(unit)} <span>por pessoa · {money(comboTotal)} no total</span>
               </p>
-              {saved > 0 && <p className="save">Você economiza {money(saved)} em relação ao valor de {money(TIERS[0]!.price)} por pessoa.</p>}
+              {saved > 0 && <p className="save">Você economiza {money(saved)} em relação ao valor de {money(basePrice)} por pessoa.</p>}
               {next && (
-                <button type="button" className="hint" onClick={() => setPeopleTo(next.min)}>
+                <button type="button" className="hint" disabled={!!pix || !!code || next.min + q > stock.available} onClick={() => setPeopleTo(next.min)}>
                   Faltam {missing} {missing === 1 ? "pessoa" : "pessoas"} para cada uma sair por {money(next.price)} — toque para fechar {next.min}.
                 </button>
               )}
@@ -212,6 +238,8 @@ function Tickets() {
           <div className="ok pix">
             <h2>Pague com Pix</h2>
             <p>Total: <b>{money(pix.total)}</b></p>
+            <p className="keep" role="status">{secondsLeft > 0 ? <>Entradas reservadas por <b>{countdown}</b></> : <b>Prazo encerrado. Verificando o pagamento…</b>}</p>
+            {secondsLeft > 0 && <>
             {pix.qrBase64 && <img className="pix-qr" src={`data:image/png;base64,${pix.qrBase64}`} alt="QR Code Pix" />}
             <p>Ou copie o código Pix:</p>
             <textarea className="pix-code" readOnly value={pix.qr} rows={3} />
@@ -219,6 +247,7 @@ function Tickets() {
               onClick={() => { void navigator.clipboard.writeText(pix.qr); setCopied(true); }}>
               {copied ? "Código copiado!" : "Copiar código Pix"}
             </button>
+            </>}
             <p className="note">Aguardando pagamento… esta tela muda sozinha assim que o Pix for confirmado.</p>
           </div>
         ) : (
@@ -233,9 +262,10 @@ function Tickets() {
             <input id="cp" required inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={cpf} onChange={(e) => setCpf(fmtCpf(e.target.value))} />
             <div className="total"><span>Total</span><b>{money(total)}</b></div>
             {err && <p className="refund" role="alert"><span>{err}</span></p>}
-            <button className="btn" type="submit" style={{ width: "100%" }} disabled={busy}>
-              {busy ? "Gerando Pix…" : "Finalizar compra"}
-            </button>
+            {overStock && !soldOut && <p className="note" role="alert">Restam apenas {stock.available} entradas. Reduza a quantidade selecionada.</p>}
+            <Button className="btn w-full" type="submit" disabled={busy || soldOut || overStock || q + people === 0}>
+              {busy ? "Gerando Pix…" : soldOut ? 'Ingressos esgotados' : "Finalizar compra"}
+            </Button>
             <p className="refund">
               <span aria-hidden="true">⚠️</span>
               <span><b>Não aceitamos reembolso.</b> Depois de finalizar a compra, o valor pago não é devolvido.</span>
