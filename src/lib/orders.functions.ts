@@ -100,13 +100,14 @@ export const checkOrder = createServerFn({ method: "POST" })
     const p = (await res.json()) as { status: string };
     if (p.status === "approved") {
       const code = newCode();
-      await supabaseAdmin.from("orders").update({ status: "paid", ticket_code: code, paid_at: new Date().toISOString() })
-        .eq("id", data.orderId).neq("status", "paid");
-      const { data: fresh } = await supabaseAdmin.from("orders").select("ticket_code").eq("id", data.orderId).single();
-      return { status: "paid" as const, code: fresh?.ticket_code ?? code };
+      const { error: paidError } = await supabaseAdmin.from("orders").update({ status: "paid", ticket_code: code, paid_at: new Date().toISOString() })
+        .eq("id", data.orderId).eq("status", "pending");
+      if (paidError) throw new Error('Não foi possível confirmar seu ingresso. Tente novamente.');
+      const { data: fresh } = await supabaseAdmin.from("orders").select("status, ticket_code").eq("id", data.orderId).single();
+      return { status: fresh?.status ?? o.status, code: fresh?.status === 'paid' ? fresh.ticket_code : null };
     }
     if (["rejected", "cancelled", "expired"].includes(p.status)) {
-      await supabaseAdmin.from("orders").update({ status: p.status }).eq("id", data.orderId);
+      await supabaseAdmin.from("orders").update({ status: p.status }).eq("id", data.orderId).eq('status', 'pending');
       return { status: p.status, code: null };
     }
     return { status: "pending", code: null };
