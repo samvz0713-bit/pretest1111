@@ -34,6 +34,7 @@ export type Database = {
           total: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           avulso_qty?: number
           combo_people?: number
@@ -79,6 +80,7 @@ export type Database = {
           capacity: number
           id: boolean
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           id?: boolean
@@ -94,7 +96,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      ticket_availability: { Args: never; Returns: number }
+      ticket_availability: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       [_ in never]: never
