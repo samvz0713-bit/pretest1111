@@ -15,9 +15,9 @@ export const Route = createFileRoute("/ingressos")({
   loader: ({ context }) => context.queryClient.ensureQueryData(availabilityOptions),
   head: () => ({
     meta: [
-      { title: "Ingressos · Pré Réveillon 2026" },
+      { title: "Ingressos · Esquenta para o Carnaval" },
       { name: "description", content: "Compre seu ingresso avulso ou monte um combo: quanto mais gente, menor o valor por pessoa." },
-      { property: "og:title", content: "Ingressos · Pré Réveillon 2026" },
+      { property: "og:title", content: "Ingressos · Esquenta para o Carnaval" },
       { property: "og:description", content: "Avulso R$ 45,00 e combo com desconto progressivo por pessoa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -154,7 +154,7 @@ function Tickets() {
       <Nav />
       <main className="tk">
         <h1>Ingressos</h1>
-        <p className="sub">Pré Reveillon · 30/12/2026 · Espaço Aurora · 22h</p>
+        <p className="sub">Esquenta para o Carnaval · 30/12/2026 · Espaço Aurora · 22h</p>
         <p className="keep" role="status">{soldOut ? <b>Ingressos esgotados no momento</b> : <b>{stock.available} entradas disponíveis</b>}</p>
         {soldOut && <p className="note">Entradas podem voltar a ficar disponíveis quando reservas não pagas expirarem.</p>}
 

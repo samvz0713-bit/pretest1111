@@ -60,7 +60,7 @@ export const createPixOrder = createServerFn({ method: "POST" })
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Idempotency-Key": order.id },
       body: JSON.stringify({
         transaction_amount: total,
-        description: "Pré Réveillon 2026 - Ingressos",
+        description: "Esquenta para o Carnaval - Ingressos",
         payment_method_id: "pix",
         external_reference: order.id,
         payer: {

@@ -9,9 +9,9 @@ import { listMyOrders } from "@/lib/orders.functions";
 export const Route = createFileRoute("/_authenticated/conta")({
   head: () => ({
     meta: [
-      { title: "Minha conta · Pré Réveillon 2026" },
-      { name: "description", content: "Seus ingressos e histórico de compras do Pré Réveillon 2026." },
-      { property: "og:title", content: "Minha conta · Pré Réveillon 2026" },
+      { title: "Minha conta · Esquenta para o Carnaval" },
+      { name: "description", content: "Seus ingressos e histórico de compras do Esquenta para o Carnaval." },
+      { property: "og:title", content: "Minha conta · Esquenta para o Carnaval" },
       { property: "og:description", content: "Histórico de compras e códigos de ingresso." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

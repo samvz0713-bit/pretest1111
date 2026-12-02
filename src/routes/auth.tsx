@@ -7,9 +7,9 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Entrar · Pré Réveillon 2026" },
+      { title: "Entrar · Esquenta para o Carnaval" },
       { name: "description", content: "Entre ou crie sua conta para ver seus ingressos e o histórico de compras." },
-      { property: "og:title", content: "Entrar · Pré Réveillon 2026" },
+      { property: "og:title", content: "Entrar · Esquenta para o Carnaval" },
       { property: "og:description", content: "Acesse sua conta e veja seus ingressos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

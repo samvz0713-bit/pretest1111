@@ -5,9 +5,9 @@ import { Fireworks } from "@/components/Fireworks";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pré Réveillon 2026 · 30/12 no Espaço Aurora" },
-      { name: "description", content: "Pré Reveillon 2026: shows ao vivo, DJs, open bar e show de fogos em 30 de dezembro no Espaço Aurora." },
-      { property: "og:title", content: "Pré Réveillon 2026" },
+      { title: "Esquenta para o Carnaval · 30/12 no Espaço Aurora" },
+      { name: "description", content: "Esquenta para o Carnaval: shows ao vivo, DJs, open bar e show de fogos em 30 de dezembro no Espaço Aurora." },
+      { property: "og:title", content: "Esquenta para o Carnaval" },
       { property: "og:description", content: "A contagem regressiva começa aqui. 30/12/2026, a partir das 22h, Espaço Aurora." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,7 +32,7 @@ function Index() {
           <Fireworks />
           <div className="hero-in">
             <p className="kicker">A contagem regressiva começa aqui</p>
-            <h1><span>PRÉ</span><span>REVEILLON</span></h1>
+            <h1><span>ESQUENTA</span><span>PARA O CARNAVAL</span></h1>
             <div className="chips">
               <span className="chip">📅 30 de dezembro de 2026</span>
               <span className="chip">🕙 A partir das 22h</span>
@@ -62,7 +62,7 @@ function Index() {
             <div className="card"><b>Classificação</b><strong>18 anos</strong>Documento com foto obrigatório</div>
           </div>
         </section>
-        <footer>© 2026 Pré Reveillon · Beba com moderação · Ingresso nominal e intransferível</footer>
+        <footer>© 2026 Esquenta para o Carnaval · Beba com moderação · Ingresso nominal e intransferível</footer>
       </main>
     </>
   );
