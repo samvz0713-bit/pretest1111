@@ -154,7 +154,7 @@ function Tickets() {
       <Nav />
       <main className="tk">
         <h1>Ingressos</h1>
-        <p className="sub">Esquenta para o Carnaval · 30/12/2026 · Espaço Aurora · 22h</p>
+        <p className="sub">Esquenta para o Carnaval · 30/01/2027 · Espaço Aurora · 20h às 3h</p>
         <p className="keep" role="status">{soldOut ? <b>Ingressos esgotados no momento</b> : <b>{stock.available} entradas disponíveis</b>}</p>
         {soldOut && <p className="note">Entradas podem voltar a ficar disponíveis quando reservas não pagas expirarem.</p>}
 
