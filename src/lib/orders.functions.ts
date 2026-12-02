@@ -101,14 +101,25 @@ export const checkOrder = createServerFn({ method: "POST" })
     await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: o } = await supabaseAdmin.from("orders")
-      .select("status, mp_payment_id, ticket_code").eq("id", data.orderId).single();
+      .select("status, mp_payment_id, ticket_code, total").eq("id", data.orderId).single();
     if (!o) throw new Error("Pedido não encontrado.");
     if (o.status === "paid") return { status: "paid" as const, code: o.ticket_code };
     if (!o.mp_payment_id) return { status: o.status, code: null };
 
     const res = await fetch(`${MP}/${o.mp_payment_id}`, { headers: { Authorization: `Bearer ${mpToken()}` } });
     if (!res.ok) return { status: o.status, code: null };
-    const p = (await res.json()) as { status: string };
+    const p = (await res.json()) as {
+      id?: number; status: string; external_reference?: string;
+      transaction_amount?: number; currency_id?: string; payment_method_id?: string;
+    };
+    // Only trust the provider record if it is exactly the Pix created for this order.
+    const matches = String(p.id) === o.mp_payment_id && p.external_reference === data.orderId
+      && p.currency_id === "BRL" && p.payment_method_id === "pix"
+      && Math.abs(Number(p.transaction_amount) - Number(o.total)) < 0.005;
+    if (!matches) {
+      console.error(`Mercado Pago payment mismatch for order ${data.orderId}`);
+      return { status: o.status, code: null };
+    }
     if (p.status === "approved") {
       const code = newCode();
       const { error: paidError } = await supabaseAdmin.from("orders").update({ status: "paid", ticket_code: code, paid_at: new Date().toISOString() })
