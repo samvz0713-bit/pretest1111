@@ -94,7 +94,7 @@ function Tickets() {
 
   const [name, setName] = useState("");
   const [code, setCode] = useState<string | null>(null);
-  const [pix, setPix] = useState<{ orderId: string; total: number; qr: string; qrBase64: string; expiresAt: string } | null>(null);
+  const [pix, setPix] = useState<{ orderId: string; accessToken: string; total: number; qr: string; qrBase64: string; expiresAt: string } | null>(null);
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -113,7 +113,7 @@ function Tickets() {
     if (!pix || code) return;
     const t = setInterval(async () => {
       try {
-        const r = await checkFn({ data: { orderId: pix.orderId } });
+        const r = await checkFn({ data: { orderId: pix.orderId, accessToken: pix.accessToken } });
         if (r.status === "paid" && r.code) setCode(r.code);
         else if (r.status !== "pending") { setErr(r.status === 'expired' ? 'Sua reserva de 15 minutos expirou. Selecione as entradas novamente.' : "O pagamento não foi concluído. Tente de novo."); setPix(null); void refreshStock(); }
       } catch { /* tenta de novo no próximo ciclo */ }

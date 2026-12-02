@@ -13,6 +13,13 @@ function mpToken() {
   return t;
 }
 
+async function orderAccessToken(orderId: string) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode("order-access:" + mpToken()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(orderId)));
+  return Array.from(sig, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 const newCode = () =>
   "PR26-" + Array.from(crypto.getRandomValues(new Uint8Array(6)))
     .map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
@@ -80,12 +87,16 @@ export const createPixOrder = createServerFn({ method: "POST" })
       mp_payment_id: String(p.id), pix_qr: td.qr_code ?? null, pix_qr_base64: td.qr_code_base64 ?? null,
     }).eq("id", order.id);
 
-    return { orderId: order.id, total, qr: td.qr_code ?? "", qrBase64: td.qr_code_base64 ?? "", expiresAt };
+    return { orderId: order.id, accessToken: await orderAccessToken(order.id), total, qr: td.qr_code ?? "", qrBase64: td.qr_code_base64 ?? "", expiresAt };
   });
 
 export const checkOrder = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ orderId: z.string().uuid(), accessToken: z.string().regex(/^[0-9a-f]{64}$/) }).parse(d))
   .handler(async ({ data }) => {
+    const expected = await orderAccessToken(data.orderId);
+    let diff = 0;
+    for (let i = 0; i < 64; i++) diff |= expected.charCodeAt(i) ^ data.accessToken.charCodeAt(i);
+    if (diff !== 0) throw new Error("Pedido não encontrado.");
     const { reconcileExpiredReservations } = await import('./inventory.server');
     await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
