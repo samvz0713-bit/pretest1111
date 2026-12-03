@@ -8,9 +8,9 @@ import loginBg from "@/assets/login_tropical.png.asset.json";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Entrar · Esquenta para o Carnaval" },
+      { title: "Entrar · Esquenta Pré Carnaval" },
       { name: "description", content: "Entre ou crie sua conta para ver seus ingressos e o histórico de compras." },
-      { property: "og:title", content: "Entrar · Esquenta para o Carnaval" },
+      { property: "og:title", content: "Entrar · Esquenta Pré Carnaval" },
       { property: "og:description", content: "Acesse sua conta e veja seus ingressos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
