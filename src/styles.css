@@ -276,3 +276,8 @@ body.has-cookies .hero{padding-bottom:150px}
 
 .orders{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px}
 .orders .ok{margin:0}
+
+/* login */
+.auth-page{min-height:calc(100vh - 60px);background-size:cover;background-position:center;padding:50px 5vw}
+.auth-card{max-width:460px;background:rgba(7,5,20,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:22px;padding:34px 28px}
+body.has-cookies .auth-card{padding-bottom:34px}body.has-cookies .auth-page{padding-bottom:190px}

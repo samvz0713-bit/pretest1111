@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Nav } from "@/components/Nav";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import loginBg from "@/assets/login_tropical.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -52,7 +53,8 @@ function AuthPage() {
   return (
     <>
       <Nav />
-      <main className="tk">
+      <div className="auth-page" style={{ backgroundImage: `url(${loginBg.url})` }}>
+      <main className="tk auth-card">
         <h1>{mode === "in" ? "Entrar" : "Criar conta"}</h1>
         <p className="sub">Veja seus ingressos e o histórico de compras.</p>
         <form onSubmit={submit}>
@@ -76,6 +78,7 @@ function AuthPage() {
           </p>
         </form>
       </main>
+      </div>
     </>
   );
 }
