@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Nav } from "@/components/Nav";
 import { Fireworks } from "@/components/Fireworks";
+import carnavalBg from "@/assets/carnaval_bg.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +30,7 @@ function Index() {
       <Nav />
       <main>
         <header className="hero">
+          <div className="hero-bg" style={{ backgroundImage: `url(${carnavalBg.url})` }} aria-hidden="true" />
           <Fireworks />
           <div className="hero-in">
             <p className="kicker">A contagem regressiva começa aqui</p>

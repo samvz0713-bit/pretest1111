@@ -24,8 +24,8 @@ export function Fireworks() {
       }
     };
     const loop = () => {
-      x.globalCompositeOperation = "source-over";
-      x.fillStyle = "rgba(7,5,20,.22)";
+      x.globalCompositeOperation = "destination-out";
+      x.fillStyle = "rgba(0,0,0,.22)";
       x.fillRect(0, 0, W, H);
       x.globalCompositeOperation = "lighter";
       if (Math.random() < 0.04) launch();
