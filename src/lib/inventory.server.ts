@@ -35,7 +35,11 @@ export async function reconcileExpiredReservations() {
         if (!cancel.ok) return;
         payment = await cancel.json() as { status: string };
       }
-      // Approved payments stay reserved until checkOrder issues their ticket.
+      if (payment.status === 'approved') {
+        const { fulfillFromProvider } = await import('./payments.server');
+        await fulfillFromProvider(paymentId);
+        return;
+      }
       if (terminal.includes(payment.status)) {
         await supabaseAdmin.from('orders').update({ status: 'expired' })
           .eq('id', order.id).eq('status', 'pending');

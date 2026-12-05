@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Orders live in `public.orders`; privileged checkout writes use server functions and account reads use owner-scoped RLS. Prices are recomputed server-side from `src/lib/pricing.ts` so the browser cannot change totals.
-- Mercado Pago Pix payments are confirmed by polling the payment status from `checkOrder`; the ticket code is only issued after `approved`.
+- Mercado Pago Pix fulfilment runs only server-side (`src/lib/payments.server.ts`) from the `/api/public/mercadopago-webhook` notification or reservation reconciliation, re-fetching the payment with the secret token; `checkOrder` polling is read-only so callers cannot trigger fulfilment.
 - Inventory is enforced by a database trigger with a shared row lock; pending and paid orders consume entries, and expired reservations release stock only after Mercado Pago confirms cancellation or another terminal unpaid status, preventing late-payment overselling.
 - Public availability exposes only an aggregate via a restricted security-definer function; inventory rules live in `src/lib/inventory.ts` and provider reconciliation in a server-only helper.
 

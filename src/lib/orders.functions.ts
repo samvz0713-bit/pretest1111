@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { MAX_AVULSO, MAX_COMBO, orderTotal } from "./pricing";
@@ -19,10 +19,6 @@ async function orderAccessToken(orderId: string) {
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(orderId)));
   return Array.from(sig, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-
-const newCode = () =>
-  "PR26-" + Array.from(crypto.getRandomValues(new Uint8Array(6)))
-    .map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
 
 export const createPixOrder = createServerFn({ method: "POST" })
   .inputValidator((d) =>
@@ -53,6 +49,8 @@ export const createPixOrder = createServerFn({ method: "POST" })
     if (error || !order) throw new Error("Não foi possível criar o pedido.");
     const expiresAt = order.reservation_expires_at ?? reservationDeadline(Date.now());
 
+    const origin = new URL(getRequest().url).origin;
+    const notificationUrl = origin.startsWith("https://") ? `${origin}/api/public/mercadopago-webhook` : null;
     const [first, ...rest] = data.name.split(" ");
     let res: Response;
     try { res = await fetch(MP, {
@@ -63,6 +61,7 @@ export const createPixOrder = createServerFn({ method: "POST" })
         description: "Esquenta Pré Carnaval - Ingressos",
         payment_method_id: "pix",
         external_reference: order.id,
+        ...(notificationUrl ? { notification_url: notificationUrl } : {}),
         payer: {
           email: `pedido-${order.id.slice(0, 8)}@prereveillon2026.com.br`,
           first_name: first, last_name: rest.join(" ") || first,
@@ -101,38 +100,11 @@ export const checkOrder = createServerFn({ method: "POST" })
     await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: o } = await supabaseAdmin.from("orders")
-      .select("status, mp_payment_id, ticket_code, total").eq("id", data.orderId).single();
+      .select("status, ticket_code").eq("id", data.orderId).single();
     if (!o) throw new Error("Pedido não encontrado.");
     if (o.status === "paid") return { status: "paid" as const, code: o.ticket_code };
-    if (!o.mp_payment_id) return { status: o.status, code: null };
-
-    const res = await fetch(`${MP}/${o.mp_payment_id}`, { headers: { Authorization: `Bearer ${mpToken()}` } });
-    if (!res.ok) return { status: o.status, code: null };
-    const p = (await res.json()) as {
-      id?: number; status: string; external_reference?: string;
-      transaction_amount?: number; currency_id?: string; payment_method_id?: string;
-    };
-    // Only trust the provider record if it is exactly the Pix created for this order.
-    const matches = String(p.id) === o.mp_payment_id && p.external_reference === data.orderId
-      && p.currency_id === "BRL" && p.payment_method_id === "pix"
-      && Math.abs(Number(p.transaction_amount) - Number(o.total)) < 0.005;
-    if (!matches) {
-      console.error(`Mercado Pago payment mismatch for order ${data.orderId}`);
-      return { status: o.status, code: null };
-    }
-    if (p.status === "approved") {
-      const code = newCode();
-      const { error: paidError } = await supabaseAdmin.from("orders").update({ status: "paid", ticket_code: code, paid_at: new Date().toISOString() })
-        .eq("id", data.orderId).eq("status", "pending");
-      if (paidError) throw new Error('Não foi possível confirmar seu ingresso. Tente novamente.');
-      const { data: fresh } = await supabaseAdmin.from("orders").select("status, ticket_code").eq("id", data.orderId).single();
-      return { status: fresh?.status ?? o.status, code: fresh?.status === 'paid' ? fresh.ticket_code : null };
-    }
-    if (["rejected", "cancelled", "expired"].includes(p.status)) {
-      await supabaseAdmin.from("orders").update({ status: p.status }).eq("id", data.orderId).eq('status', 'pending');
-      return { status: p.status, code: null };
-    }
-    return { status: "pending", code: null };
+    // Read-only: fulfilment happens only from the Mercado Pago notification or server reconciliation.
+    return { status: o.status, code: null };
   });
 
 export const listMyOrders = createServerFn({ method: "GET" })
