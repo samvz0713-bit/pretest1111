@@ -96,8 +96,6 @@ export const checkOrder = createServerFn({ method: "POST" })
     let diff = 0;
     for (let i = 0; i < 64; i++) diff |= expected.charCodeAt(i) ^ data.accessToken.charCodeAt(i);
     if (diff !== 0) throw new Error("Pedido não encontrado.");
-    const { reconcileExpiredReservations } = await import('./inventory.server');
-    await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: o } = await supabaseAdmin.from("orders")
       .select("status, ticket_code").eq("id", data.orderId).single();
@@ -118,8 +116,6 @@ export const listMyOrders = createServerFn({ method: "GET" })
   });
 
 export const getTicketAvailability = createServerFn({ method: 'GET' }).handler(async () => {
-  const { reconcileExpiredReservations } = await import('./inventory.server');
-  await reconcileExpiredReservations();
   const { createClient } = await import('@supabase/supabase-js');
   const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
   const url = process.env['SUPABASE_URL'];
