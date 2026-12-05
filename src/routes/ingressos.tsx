@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useUser } from "@/hooks/use-session";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
@@ -99,6 +100,7 @@ function Tickets() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const user = useUser();
   const createFn = useServerFn(createPixOrder);
   const checkFn = useServerFn(checkOrder);
 
@@ -139,6 +141,7 @@ function Tickets() {
     e.preventDefault();
     if (q === 0 && people === 0) return setErr("Escolha pelo menos um ingresso.");
     if (soldOut || overStock) return setErr('Não há entradas suficientes disponíveis.');
+    if (!user) return setErr('Entre na sua conta para finalizar a compra.');
     setBusy(true); setErr(null);
     try {
       setPix(await createFn({ data: { name, phone, cpf, avulso: q, people } }));
@@ -262,6 +265,7 @@ function Tickets() {
             <input id="cp" required inputMode="numeric" maxLength={14} placeholder="000.000.000-00" value={cpf} onChange={(e) => setCpf(fmtCpf(e.target.value))} />
             <div className="total"><span>Total</span><b>{money(total)}</b></div>
             {err && <p className="refund" role="alert"><span>{err}</span></p>}
+            {!user && <p className="note">Para comprar, <Link to="/auth">entre ou crie sua conta</Link>. O ingresso fica salvo em "Minha conta".</p>}
             {overStock && !soldOut && <p className="note" role="alert">Restam apenas {stock.available} entradas. Reduza a quantidade selecionada.</p>}
             <Button className="btn w-full" type="submit" disabled={busy || soldOut || overStock || q + people === 0}>
               {busy ? "Gerando Pix…" : soldOut ? 'Ingressos esgotados' : "Finalizar compra"}

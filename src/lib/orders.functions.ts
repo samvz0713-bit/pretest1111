@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
+import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { MAX_AVULSO, MAX_COMBO, orderTotal } from "./pricing";
@@ -21,6 +21,7 @@ async function orderAccessToken(orderId: string) {
 }
 
 export const createPixOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z.object({
       name: z.string().trim().min(3).max(120),
@@ -30,16 +31,14 @@ export const createPixOrder = createServerFn({ method: "POST" })
       people: z.number().int().min(0).max(MAX_COMBO),
     }).refine((v) => v.avulso + v.people > 0).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const token = mpToken();
     const { reconcileExpiredReservations } = await import('./inventory.server');
     await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const total = orderTotal(data.avulso, data.people);
     const cpf = data.cpf.replace(/\D/g, "");
-    let userId: string | null = null;
-    const bearer = getRequestHeader("authorization")?.replace(/^Bearer /i, "");
-    if (bearer) userId = (await supabaseAdmin.auth.getUser(bearer)).data.user?.id ?? null;
+    const userId = context.userId;
 
     const { data: order, error } = await supabaseAdmin.from("orders").insert({
       name: data.name, phone: data.phone.replace(/\D/g, ""), cpf,
