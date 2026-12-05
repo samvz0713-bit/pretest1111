@@ -12,3 +12,5 @@
 - Mercado Pago Pix payments are confirmed by polling the payment status from `checkOrder`; the ticket code is only issued after `approved`.
 - Inventory is enforced by a database trigger with a shared row lock; pending and paid orders consume entries, and expired reservations release stock only after Mercado Pago confirms cancellation or another terminal unpaid status, preventing late-payment overselling.
 - Public availability exposes only an aggregate via a restricted security-definer function; inventory rules live in `src/lib/inventory.ts` and provider reconciliation in a server-only helper.
+
+- Reuse the shared Mask component for carnival mask artwork in navigation and the home title to keep the brand illustration consistent.
