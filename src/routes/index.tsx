@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
       { title: "Esquenta Pré Carnaval · 30/01 no Espaço Aurora" },
       { name: "description", content: "Esquenta Pré Carnaval: shows ao vivo, DJs, open bar e show de fogos em 30 de janeiro de 2027 no Espaço Aurora." },
       { property: "og:title", content: "Esquenta Pré Carnaval" },
-      { property: "og:description", content: "A contagem regressiva começa aqui. 30/01/2027, das 20h às 3h, Espaço Aurora." },
+      { property: "og:description", content: "30/01/2027, das 20h às 3h, Espaço Aurora." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -27,7 +27,6 @@ function Index() {
           <div className="hero-bg" style={{ backgroundImage: `url(${carnavalBg.url})` }} aria-hidden="true" />
           <Fireworks />
           <div className="hero-in">
-            <p className="kicker">A contagem regressiva começa aqui</p>
             <div className="hero-title">
               <Mask className="hero-mask" />
               <h1><span>ESQUENTA</span><span>PRÉ CARNAVAL</span></h1>
