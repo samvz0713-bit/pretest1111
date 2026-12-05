@@ -129,6 +129,7 @@ function Tickets() {
   const soldOut = stock.available === 0;
   const overStock = q + people > stock.available;
   const secondsLeft = pix ? Math.max(0, Math.ceil((Date.parse(pix.expiresAt) - now) / 1000)) : 0;
+  const countdown = `${Math.floor(secondsLeft / 60).toString().padStart(2, '0')}:${(secondsLeft % 60).toString().padStart(2, '0')}`;
   const next = nextTier(people);
   const missing = next ? next.min - people : 0;
 
@@ -237,6 +238,7 @@ function Tickets() {
           <div className="ok pix">
             <h2>Pague com Pix</h2>
             <p>Total: <b>{money(pix.total)}</b></p>
+            <p className="keep" role="status">{secondsLeft > 0 ? <>Entradas reservadas por <b>{countdown}</b></> : <b>Prazo encerrado. Verificando o pagamento…</b>}</p>
             {secondsLeft > 0 && <>
             {pix.qrBase64 && <img className="pix-qr" src={`data:image/png;base64,${pix.qrBase64}`} alt="QR Code Pix" />}
             <p>Ou copie o código Pix:</p>
