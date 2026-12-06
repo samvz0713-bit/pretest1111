@@ -10,7 +10,7 @@ vi.mock('@/integrations/supabase/client.server', () => ({
 import { reconcileExpiredReservations } from './inventory.server';
 
 describe('Expired Pix stock release', () => {
-  beforeEach(() => { vi.stubEnv('MERCADO_PAGO_ACCESS_TOKEN', 'test-only'); mocks.update.mockClear(); });
+  beforeEach(() => { vi.stubEnv('MERCADO_PAGO_ACCESS_TOKEN', 'test-only'); mocks.update.mockClear(); vi.unstubAllGlobals(); });
   it('releases entries only after the unpaid Pix is confirmed cancelled', async () => {
     const request = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'pending' }) })
       .mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'cancelled' }) });
@@ -18,6 +18,7 @@ describe('Expired Pix stock release', () => {
     await reconcileExpiredReservations();
     expect(request.mock.calls[1]?.[1]).toMatchObject({ method: 'PUT', body: '{"status":"cancelled"}' });
     expect(mocks.update).toHaveBeenCalledWith({ status: 'expired' });
+    expect(mocks.update).toHaveBeenCalledTimes(1);
   });
   it('does not release stock for an approved payment at the deadline', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: 'approved' }) }));

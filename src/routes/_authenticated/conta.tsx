@@ -23,14 +23,14 @@ export const Route = createFileRoute("/_authenticated/conta")({
 const money = (v: number) => "R$ " + v.toFixed(2).replace(".", ",");
 const STATUS: Record<string, string> = {
   paid: "Pago", pending: "Aguardando Pix", failed: "Falhou",
-  rejected: "Recusado", cancelled: "Cancelado", expired: "Expirado",
+  rejected: "Recusado", cancelled: "Cancelado", expired: "Cancelado — prazo Pix encerrado",
 };
 
 function Account() {
   const user = useUser();
   const nav = useNavigate();
   const fn = useServerFn(listMyOrders);
-  const { data, isLoading } = useQuery({ queryKey: ["my-orders"], queryFn: () => fn() });
+  const { data, isLoading } = useQuery({ queryKey: ["my-orders"], queryFn: () => fn(), refetchInterval: 15000 });
 
   return (
     <>

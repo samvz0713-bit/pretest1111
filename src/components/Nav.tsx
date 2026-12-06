@@ -9,6 +9,7 @@ export function Nav() {
       <Link className="logo" to="/"><Mask className="logo-mask" />ESQUENTA PRÉ CARNAVAL</Link>
       <div>
         <Link to="/">Início</Link>
+        <Link to="/carrinho">Carrinho</Link>
         {user ? <Link to="/conta">Minha conta</Link> : <Link to="/auth">Entrar</Link>}
       </div>
     </nav>

@@ -1,5 +1,4 @@
-# Ticket availability
-- [x] Enforce a shared capacity of 350 entries atomically.
-- [x] Reserve entries for 15 minutes and cancel unpaid Pix before releasing stock on availability/payment checks.
-- [x] Show availability, sold-out state and reservation countdown.
-- [x] Test limits and the purchase flow (Pix generated; no real payment made).
+# Carrinho e reservas Pix
+- [ ] Criar carrinho persistente e separar seleção de pagamento.
+- [ ] Agendar cancelamento seguro de Pix após 15 minutos.
+- [ ] Testar carrinho, prazo e devolução de estoque.

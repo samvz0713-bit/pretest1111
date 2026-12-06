@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as IngressosRouteImport } from './routes/ingressos'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
+import { Route as ApiPublicExpireReservationsRouteImport } from './routes/api/public/expire-reservations'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -30,6 +32,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CarrinhoRoute = CarrinhoRouteImport.update({
+  id: '/carrinho',
+  path: '/carrinho',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IngressosRoute = IngressosRouteImport.update({
   id: '/ingressos',
   path: '/ingressos',
@@ -40,6 +47,12 @@ const AuthenticatedContaRoute = AuthenticatedContaRouteImport.update({
   path: '/conta',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicExpireReservationsRoute =
+  ApiPublicExpireReservationsRouteImport.update({
+    id: '/api/public/expire-reservations',
+    path: '/api/public/expire-reservations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMercadopagoWebhookRoute =
   ApiPublicMercadopagoWebhookRouteImport.update({
     id: '/api/public/mercadopago-webhook',
@@ -50,15 +63,19 @@ const ApiPublicMercadopagoWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/carrinho': typeof CarrinhoRoute
   '/ingressos': typeof IngressosRoute
   '/conta': typeof AuthenticatedContaRoute
+  '/api/public/expire-reservations': typeof ApiPublicExpireReservationsRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/carrinho': typeof CarrinhoRoute
   '/ingressos': typeof IngressosRoute
   '/conta': typeof AuthenticatedContaRoute
+  '/api/public/expire-reservations': typeof ApiPublicExpireReservationsRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
 }
 export interface FileRoutesById {
@@ -66,24 +83,40 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/carrinho': typeof CarrinhoRoute
   '/ingressos': typeof IngressosRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
+  '/api/public/expire-reservations': typeof ApiPublicExpireReservationsRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/ingressos' | '/conta' | '/api/public/mercadopago-webhook'
+    | '/'
+    | '/auth'
+    | '/carrinho'
+    | '/ingressos'
+    | '/conta'
+    | '/api/public/expire-reservations'
+    | '/api/public/mercadopago-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/auth' | '/ingressos' | '/conta' | '/api/public/mercadopago-webhook'
+    | '/'
+    | '/auth'
+    | '/carrinho'
+    | '/ingressos'
+    | '/conta'
+    | '/api/public/expire-reservations'
+    | '/api/public/mercadopago-webhook'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/carrinho'
     | '/ingressos'
     | '/_authenticated/conta'
+    | '/api/public/expire-reservations'
     | '/api/public/mercadopago-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -91,7 +124,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CarrinhoRoute: typeof CarrinhoRoute
   IngressosRoute: typeof IngressosRoute
+  ApiPublicExpireReservationsRoute: typeof ApiPublicExpireReservationsRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
 }
 
@@ -118,6 +153,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/carrinho': {
+      id: '/carrinho'
+      path: '/carrinho'
+      fullPath: '/carrinho'
+      preLoaderRoute: typeof CarrinhoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ingressos': {
       id: '/ingressos'
       path: '/ingressos'
@@ -131,6 +173,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/conta'
       preLoaderRoute: typeof AuthenticatedContaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/expire-reservations': {
+      id: '/api/public/expire-reservations'
+      path: '/api/public/expire-reservations'
+      fullPath: '/api/public/expire-reservations'
+      preLoaderRoute: typeof ApiPublicExpireReservationsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/mercadopago-webhook': {
       id: '/api/public/mercadopago-webhook'
@@ -157,7 +206,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CarrinhoRoute: CarrinhoRoute,
   IngressosRoute: IngressosRoute,
+  ApiPublicExpireReservationsRoute: ApiPublicExpireReservationsRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
 }
 export const routeTree = rootRouteImport

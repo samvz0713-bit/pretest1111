@@ -14,3 +14,6 @@
 - Public availability exposes only an aggregate via a restricted security-definer function; inventory rules live in `src/lib/inventory.ts` and provider reconciliation in a server-only helper.
 
 - Reuse the shared Mask component for carnival mask artwork in navigation and the home title to keep the brand illustration consistent.
+
+- Ticket selection and cart checkout share TicketShop; only checkout creates orders, while browser cart storage holds quantities and never reserves stock.
+- Expired Pix reservations are reconciled by an authenticated managed HTTP job every minute, independent of browser activity; release stock only after provider-confirmed cancellation.
