@@ -211,11 +211,11 @@ input:focus{outline:2px solid var(--violet)}
 /* gavetas de ingressos */
 .drawer{margin-top:18px}
 .drawer-title{margin:0;font:inherit}
-.drawer-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;cursor:pointer;color:var(--text);font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;transition:border-color .2s,background .2s}
+.drawer-head{width:100%;height:auto;min-height:88px;white-space:normal;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;cursor:pointer;color:var(--text);font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;transition:border-color .2s,background .2s}
 .drawer-head:hover{border-color:var(--gold)}
 .drawer-head:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 .drawer.open .drawer-head{border-color:var(--gold);border-radius:18px 18px 0 0}
-.drawer-id{display:flex;flex-direction:column;gap:4px}
+.drawer-id{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
 .drawer-name{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.8rem;letter-spacing:.05em;line-height:1}
 .drawer-price{color:var(--gold);font-weight:600;font-size:1.1rem}
 .drawer-right{display:flex;align-items:center;gap:12px;flex:none}
@@ -245,7 +245,7 @@ input:focus{outline:2px solid var(--violet)}
 .combo-read .line{margin:0;font-size:1.15rem;color:var(--gold);font-weight:600}
 .combo-read .line span{color:var(--muted);font-weight:400;font-size:.95rem}
 .combo-read .save{margin:0;color:var(--pink);font-size:.95rem}
-.hint{border:1px dashed var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:9px 16px;font:.9rem Inter,sans-serif;cursor:pointer;justify-self:start;text-align:left;transition:background .2s}
+.hint{border:1px dashed var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:9px 16px;font:.9rem Inter,sans-serif;cursor:pointer;justify-self:start;text-align:left;transition:background .2s;height:auto;white-space:normal;max-width:100%}
 .hint:hover{background:rgba(255,201,77,.1)}
 .hint:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 @media (max-width:520px){.tiers li{font-size:.88rem}.hint{font-size:.84rem}}
@@ -285,3 +285,5 @@ body.has-cookies .hero{padding-bottom:150px}
 .auth-page{min-height:calc(100vh - 60px);background-size:cover;background-position:center;padding:50px 5vw}
 .auth-card{max-width:460px;background:rgba(7,5,20,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:22px;padding:34px 28px}
 body.has-cookies .auth-card{padding-bottom:34px}body.has-cookies .auth-page{padding-bottom:190px}
+.tk .btn{height:auto;min-height:48px;white-space:normal}
+@media (max-width:640px){nav{flex-direction:column;gap:12px}nav .logo{font-size:1.25rem;letter-spacing:0}nav div{flex-wrap:wrap;justify-content:center;gap:18px}}
