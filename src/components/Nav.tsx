@@ -7,12 +7,10 @@ export function Nav() {
   const user = useUser();
   return (
     <nav>
+      <Link className="nav-home" to="/">Início</Link>
       <Link className="logo" to="/"><Mask className="logo-mask" />ESQUENTA PRÉ CARNAVAL</Link>
-      <div>
-        <Link to="/">Início</Link>
-        <Link to="/carrinho" aria-label="Carrinho" title="Carrinho" className="inline-flex h-10 w-10 shrink-0 items-center justify-center"><ShoppingCart size={22} aria-hidden="true" /></Link>
-        {user ? <Link to="/conta">Minha conta</Link> : <Link to="/auth">Entrar</Link>}
-      </div>
+      {user ? <Link className="nav-account" to="/conta">Minha conta</Link> : <Link className="nav-account" to="/auth">Entrar</Link>}
+      <Link to="/carrinho" aria-label="Carrinho" title="Carrinho" className="nav-cart inline-flex h-10 w-10 shrink-0 items-center justify-center"><ShoppingCart size={22} aria-hidden="true" /></Link>
     </nav>
   );
 }
