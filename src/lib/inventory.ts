@@ -1,4 +1,4 @@
-export const TICKET_CAPACITY = 350;
+export const TICKET_CAPACITY = 400;
 export const RESERVATION_MINUTES = 15;
 export const RESERVATION_MS = RESERVATION_MINUTES * 60 * 1000;
 

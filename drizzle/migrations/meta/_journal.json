@@ -22,6 +22,20 @@
       "when": 1794031118798,
       "tag": "0002_ticket_inventory_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796607675096,
+      "tag": "0003_raise_ticket_capacity_to_400",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796607705650,
+      "tag": "0004_ticket_availability_reads_capacity",
+      "breakpoints": true
     }
   ]
 }
