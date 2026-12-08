@@ -50,9 +50,15 @@ function Account() {
                   <b>{money(Number(o.total))}</b>
                 </div>
                 <p>
-                  {o.avulso_qty > 0 && `${o.avulso_qty} avulso${o.avulso_qty > 1 ? "s" : ""}`}
-                  {o.avulso_qty > 0 && o.combo_people > 0 && " + "}
-                  {o.combo_people > 0 && `combo de ${o.combo_people} pessoa${o.combo_people > 1 ? "s" : ""}`}
+                  {o.female_qty !== null && o.male_qty !== null ? <>
+                    {o.female_qty > 0 && `${o.female_qty} feminino${o.female_qty > 1 ? "s" : ""}`}
+                    {o.female_qty > 0 && o.male_qty > 0 && " + "}
+                    {o.male_qty > 0 && `${o.male_qty} masculino${o.male_qty > 1 ? "s" : ""}`}
+                  </> : <>
+                    {o.avulso_qty > 0 && `${o.avulso_qty} avulso${o.avulso_qty > 1 ? "s" : ""}`}
+                    {o.avulso_qty > 0 && o.combo_people > 0 && " + "}
+                    {o.combo_people > 0 && `combo de ${o.combo_people} pessoa${o.combo_people > 1 ? "s" : ""}`}
+                  </>}
                   {" · "}<b>{STATUS[o.status] ?? o.status}</b>
                 </p>
                 {o.ticket_code && <div className="code">{o.ticket_code}</div>}

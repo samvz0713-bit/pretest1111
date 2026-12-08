@@ -7,9 +7,9 @@ export const Route = createFileRoute("/ingressos")({
   head: () => ({
     meta: [
       { title: "Ingressos · Esquenta Pré Carnaval" },
-      { name: "description", content: "Compre seu ingresso avulso ou monte um combo: quanto mais gente, menor o valor por pessoa." },
+      { name: "description", content: "Escolha ingressos Feminino e Masculino para o Esquenta Pré Carnaval, a R$ 45,00 cada." },
       { property: "og:title", content: "Ingressos · Esquenta Pré Carnaval" },
-      { property: "og:description", content: "Avulso R$ 45,00 e combo com desconto progressivo por pessoa." },
+      { property: "og:description", content: "Ingressos Feminino e Masculino a R$ 45,00 cada." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

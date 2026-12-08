@@ -1,4 +1,5 @@
 # Carrinho e reservas Pix
+- [ ] Substituir Avulso e Combo por Feminino e Masculino no carrinho, compra e histórico; verificar quantidades e preço.
 - [x] Criar carrinho persistente e separar seleção de pagamento.
 - [x] Agendar cancelamento seguro de Pix após 15 minutos.
 - [x] Testar carrinho em computador/celular, prazo e devolução segura em testes automatizados.

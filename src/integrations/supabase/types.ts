@@ -20,8 +20,10 @@ export type Database = {
           combo_people: number
           cpf: string
           created_at: string
+          female_qty: number | null
           id: string
           inventory_managed: boolean
+          male_qty: number | null
           mp_payment_id: string | null
           name: string
           paid_at: string | null
@@ -40,8 +42,10 @@ export type Database = {
           combo_people?: number
           cpf: string
           created_at?: string
+          female_qty?: number | null
           id?: string
           inventory_managed?: boolean
+          male_qty?: number | null
           mp_payment_id?: string | null
           name: string
           paid_at?: string | null
@@ -59,8 +63,10 @@ export type Database = {
           combo_people?: number
           cpf?: string
           created_at?: string
+          female_qty?: number | null
           id?: string
           inventory_managed?: boolean
+          male_qty?: number | null
           mp_payment_id?: string | null
           name?: string
           paid_at?: string | null

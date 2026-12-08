@@ -1,0 +1,3 @@
+ALTER TABLE public.orders ADD COLUMN female_qty integer CHECK (female_qty >= 0), ADD COLUMN male_qty integer CHECK (male_qty >= 0);
+COMMENT ON COLUMN public.orders.female_qty IS 'Female ticket quantity for the current ticket categories; NULL on legacy Avulso/Combo orders.';
+COMMENT ON COLUMN public.orders.male_qty IS 'Male ticket quantity for the current ticket categories; NULL on legacy Avulso/Combo orders.';

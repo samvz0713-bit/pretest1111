@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { MAX_AVULSO, MAX_COMBO, orderTotal } from "./pricing";
+import { MAX_TICKETS, orderTotal } from "./pricing";
 import { reservationDeadline } from './inventory';
 
 const MP = "https://api.mercadopago.com/v1/payments";
@@ -27,22 +27,23 @@ export const createPixOrder = createServerFn({ method: "POST" })
       name: z.string().trim().min(3).max(120),
       phone: z.string().regex(/^\D*(\d\D*){10,11}$/),
       cpf: z.string().regex(/^\D*(\d\D*){11}$/),
-      avulso: z.number().int().min(0).max(MAX_AVULSO),
-      people: z.number().int().min(0).max(MAX_COMBO),
-    }).refine((v) => v.avulso + v.people > 0).parse(d),
+      female: z.number().int().min(0).max(MAX_TICKETS),
+      male: z.number().int().min(0).max(MAX_TICKETS),
+    }).refine((v) => v.female + v.male > 0).parse(d),
   )
   .handler(async ({ data, context }) => {
     const token = mpToken();
     const { reconcileExpiredReservations } = await import('./inventory.server');
     await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const total = orderTotal(data.avulso, data.people);
+    const total = orderTotal(data.female, data.male);
     const cpf = data.cpf.replace(/\D/g, "");
     const userId = context.userId;
 
     const { data: order, error } = await supabaseAdmin.from("orders").insert({
       name: data.name, phone: data.phone.replace(/\D/g, ""), cpf,
-      avulso_qty: data.avulso, combo_people: data.people, total, user_id: userId,
+      avulso_qty: data.female + data.male, combo_people: 0,
+      female_qty: data.female, male_qty: data.male, total, user_id: userId,
     }).select("id, reservation_expires_at").single();
     if (error?.message.includes('TICKETS_UNAVAILABLE')) throw new Error('Não há entradas suficientes disponíveis. Reduza a quantidade ou aguarde uma reserva expirar.');
     if (error || !order) throw new Error("Não foi possível criar o pedido.");
@@ -108,7 +109,7 @@ export const listMyOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.from("orders")
-      .select("id, created_at, total, status, avulso_qty, combo_people, ticket_code")
+      .select("id, created_at, total, status, avulso_qty, combo_people, female_qty, male_qty, ticket_code")
       .eq("user_id", context.userId).order("created_at", { ascending: false });
     if (error) throw new Error("Não foi possível carregar o histórico.");
     return data;

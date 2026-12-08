@@ -43,6 +43,13 @@
       "when": 1796688178222,
       "tag": "0005_ticket_inventory_default_400",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796696374263,
+      "tag": "0006_ticket_gender_quantities",
+      "breakpoints": true
     }
   ]
 }

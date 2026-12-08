@@ -17,3 +17,4 @@
 
 - Ticket selection and cart checkout share TicketShop; only checkout creates orders, while browser cart storage holds quantities and never reserves stock.
 - Expired Pix reservations are reconciled by an authenticated managed HTTP job every minute, independent of browser activity; release stock only after provider-confirmed cancellation.
+- Current checkout stores category quantities in female_qty/male_qty and their sum in avulso_qty with combo_people=0 so existing inventory enforcement stays authoritative; NULL category quantities identify historical orders and must retain their original labels. Cart storage uses a distinct key to avoid silently reclassifying old selections.

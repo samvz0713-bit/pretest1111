@@ -3,7 +3,7 @@ import { useUser } from "@/hooks/use-session";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { AVULSO_PRICE, MAX_AVULSO, MAX_COMBO, TIERS, nextTier, tierFor } from "@/lib/pricing";
+import { TICKET_PRICE, MAX_TICKETS, orderTotal } from "@/lib/pricing";
 import { checkOrder, createPixOrder } from "@/lib/orders.functions";
 import { availabilityOptions } from '@/lib/availability';
 import { CART_KEY, PIX_KEY, readCart, pendingPixSchema, type PendingPix } from '@/lib/cart';
@@ -24,7 +24,7 @@ const fmtPhone = (s: string) => {
 };
 
 
-const AVULSO_PERKS = [
+const TICKET_PERKS = [
   "Entrada na pista principal",
   "Food trucks abertos a noite toda",
   "Bar de bebidas à la carte",
@@ -72,8 +72,8 @@ export function TicketShop({ checkout = false }: { checkout?: boolean }) {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
   const { data: stock, refetch: refreshStock } = useSuspenseQuery(availabilityOptions);
-  const [q, setQ] = useState(0);
-  const [people, setPeople] = useState(0);
+  const [female, setFemale] = useState(0);
+  const [male, setMale] = useState(0);
   const [open, setOpen] = useState([true, false]);
   const [cpf, setCpf] = useState("");
   const [phone, setPhone] = useState("");
@@ -92,7 +92,7 @@ export function TicketShop({ checkout = false }: { checkout?: boolean }) {
   useEffect(() => {
     try {
       const cart = readCart(localStorage.getItem(CART_KEY));
-      setQ(cart.avulso); setPeople(cart.people);
+      setFemale(cart.female); setMale(cart.male);
       if (checkout) {
         const stored = sessionStorage.getItem(PIX_KEY);
         if (stored) {
@@ -106,11 +106,11 @@ export function TicketShop({ checkout = false }: { checkout?: boolean }) {
 
   useEffect(() => {
     if (!ready || !checkout || pix || code) return;
-    try { localStorage.setItem(CART_KEY, JSON.stringify({ avulso: q, people })); } catch { /* Keep in memory. */ }
-  }, [ready, checkout, q, people, pix, code]);
+    try { localStorage.setItem(CART_KEY, JSON.stringify({ female, male })); } catch { /* Keep in memory. */ }
+  }, [ready, checkout, female, male, pix, code]);
 
   const addToCart = () => {
-    try { localStorage.setItem(CART_KEY, JSON.stringify({ avulso: q, people })); }
+    try { localStorage.setItem(CART_KEY, JSON.stringify({ female, male })); }
     catch { setErr('Não foi possível salvar o carrinho neste navegador.'); return; }
     void navigate({ to: '/carrinho' });
   };
@@ -138,28 +138,20 @@ export function TicketShop({ checkout = false }: { checkout?: boolean }) {
     return () => clearInterval(t);
   }, [pix, code, checkFn, refreshStock]);
 
-  const basePrice = TIERS[0]?.price ?? AVULSO_PRICE;
-  const unit = people > 0 ? tierFor(people).price : basePrice;
-  const comboTotal = people * unit;
-  const total = q * AVULSO_PRICE + comboTotal;
-  const saved = people * (basePrice - unit);
+  const total = orderTotal(female, male);
   const soldOut = stock.available === 0;
-  const overStock = q + people > stock.available;
+  const overStock = female + male > stock.available;
   const secondsLeft = pix ? Math.max(0, Math.ceil((Date.parse(pix.expiresAt) - now) / 1000)) : 0;
   const countdown = `${Math.floor(secondsLeft / 60).toString().padStart(2, '0')}:${(secondsLeft % 60).toString().padStart(2, '0')}`;
-  const next = nextTier(people);
-  const missing = next ? next.min - people : 0;
-
   const toggle = (i: number) => setOpen((p) => p.map((v, j) => (j === i ? !v : v)));
-  const setPeopleTo = (n: number) => setPeople(Math.max(0, Math.min(MAX_COMBO, stock.available - q, n)));
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (q === 0 && people === 0) return setErr("Escolha pelo menos um ingresso.");
+    if (female === 0 && male === 0) return setErr("Escolha pelo menos um ingresso.");
     if (soldOut || overStock) return setErr('Não há entradas suficientes disponíveis.');
     if (!user) return setErr('Entre na sua conta para finalizar a compra.');
     setBusy(true); setErr(null);
     try {
-      const payment = await createFn({ data: { name, phone, cpf, avulso: q, people } });
+      const payment = await createFn({ data: { name, phone, cpf, female, male } });
       setNow(Date.now()); setPix(payment);
       try { sessionStorage.setItem(PIX_KEY, JSON.stringify(payment)); } catch { /* Payment remains on screen. */ }
       void refreshStock();
@@ -179,76 +171,34 @@ export function TicketShop({ checkout = false }: { checkout?: boolean }) {
         {soldOut && <p className="note">Entradas podem voltar a ficar disponíveis quando reservas não pagas expirarem.</p>}
 
         {!pix && !code && <>
-        {checkout && <p className="sub">{q + people === 0 ? 'Seu carrinho está vazio.' : `${q + people} entrada${q + people > 1 ? 's' : ''} no carrinho`} · <Link to="/ingressos">Escolher ingressos</Link></p>}
-        <Drawer
-          i={0}
-          name="Avulso"
-          priceLabel={money(AVULSO_PRICE)}
-          badge={q ? `${q} selecionado${q > 1 ? "s" : ""}` : null}
-          open={!!open[0]}
-          onToggle={() => toggle(0)}
-        >
-          <p className="drawer-desc">Acesso à pista e food trucks</p>
-          <ul className="perks">{AVULSO_PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
-          <div className="qty-row">
-            <span>Quantidade</span>
-            <div className="qty">
-              <Button variant="ghost" size="icon" type="button" aria-label="Menos Avulso" disabled={!!pix || !!code} onClick={() => setQ(Math.max(0, q - 1))}>−</Button>
-              <span>{q}</span>
-              <Button variant="ghost" size="icon" type="button" aria-label="Mais Avulso" disabled={!!pix || !!code || q >= MAX_AVULSO || q + people >= stock.available} onClick={() => setQ(Math.min(MAX_AVULSO, stock.available - people, q + 1))}>+</Button>
+        {checkout && <p className="sub">{female + male === 0 ? 'Seu carrinho está vazio.' : `${female + male} entrada${female + male > 1 ? 's' : ''} no carrinho`} · <Link to="/ingressos">Escolher ingressos</Link></p>}
+        {[
+          { name: 'Feminino', quantity: female, other: male, setQuantity: setFemale },
+          { name: 'Masculino', quantity: male, other: female, setQuantity: setMale },
+        ].map((ticket, i) => (
+          <Drawer key={ticket.name} i={i} name={ticket.name} priceLabel={money(TICKET_PRICE)}
+            badge={ticket.quantity ? `${ticket.quantity} selecionado${ticket.quantity > 1 ? 's' : ''}` : null}
+            open={Boolean(open[i])} onToggle={() => toggle(i)}>
+            <p className="drawer-desc">Acesso à pista e food trucks</p>
+            <ul className="perks">{TICKET_PERKS.map((perk) => <li key={perk}>{perk}</li>)}</ul>
+            <div className="qty-row">
+              <span>Quantidade</span>
+              <div className="qty">
+                <Button variant="ghost" size="icon" type="button" aria-label={`Menos ${ticket.name}`}
+                  disabled={ticket.quantity === 0} onClick={() => ticket.setQuantity(Math.max(0, ticket.quantity - 1))}>−</Button>
+                <span>{ticket.quantity}</span>
+                <Button variant="ghost" size="icon" type="button" aria-label={`Mais ${ticket.name}`}
+                  disabled={ticket.quantity >= MAX_TICKETS || female + male >= stock.available}
+                  onClick={() => ticket.setQuantity(Math.min(MAX_TICKETS, stock.available - ticket.other, ticket.quantity + 1))}>+</Button>
+              </div>
             </div>
-          </div>
-        </Drawer>
-
-        <Drawer
-          i={1}
-          name="Combo"
-          priceLabel={people > 0 ? `${money(unit)} por pessoa` : "Quanto mais gente, menos por pessoa"}
-          badge={people ? `${people} pessoa${people > 1 ? "s" : ""}` : null}
-          open={!!open[1]}
-          onToggle={() => toggle(1)}
-        >
-          <p className="drawer-desc">
-            Junte a turma: adicione quantas pessoas quiser e o valor por pessoa cai a cada grupo maior.
-          </p>
-          <ul className="tiers">
-            {TIERS.map((t) => {
-              const active = people > 0 && tierFor(people).min === t.min;
-              return (
-                <li key={t.label} className={active ? "active" : ""}>
-                  <span>{t.label}</span>
-                  <b>{money(t.price)} <small>cada</small></b>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="qty-row">
-            <span>Pessoas no combo</span>
-            <div className="qty">
-              <Button variant="ghost" size="icon" type="button" aria-label="Menos pessoas no combo" disabled={!!pix || !!code} onClick={() => setPeopleTo(people - 1)}>−</Button>
-              <span>{people}</span>
-              <Button variant="ghost" size="icon" type="button" aria-label="Mais pessoas no combo" disabled={!!pix || !!code || people >= MAX_COMBO || q + people >= stock.available} onClick={() => setPeopleTo(people + 1)}>+</Button>
-            </div>
-          </div>
-          {people > 0 && (
-            <div className="combo-read">
-              <p className="line">
-                {money(unit)} <span>por pessoa · {money(comboTotal)} no total</span>
-              </p>
-              {saved > 0 && <p className="save">Você economiza {money(saved)} em relação ao valor de {money(basePrice)} por pessoa.</p>}
-              {next && (
-                <Button variant="ghost" type="button" className="hint" disabled={!!pix || !!code || next.min + q > stock.available} onClick={() => setPeopleTo(next.min)}>
-                  Faltam {missing} {missing === 1 ? "pessoa" : "pessoas"} para cada uma sair por {money(next.price)} — toque para fechar {next.min}.
-                </Button>
-              )}
-            </div>
-          )}
-        </Drawer>
+          </Drawer>
+        ))}
 
         </>}
         {!checkout ? <>
           <div className="total"><span>Total</span><b>{money(total)}</b></div>
-          <Button className="btn w-full" disabled={!ready || soldOut || overStock || q + people === 0} onClick={addToCart}>Adicionar ao carrinho</Button>
+          <Button className="btn w-full" disabled={!ready || soldOut || overStock || female + male === 0} onClick={addToCart}>Adicionar ao carrinho</Button>
           {err && <p role="alert" className="refund">{err}</p>}
         </> : code ? (
           <div className="ok">
@@ -292,7 +242,7 @@ export function TicketShop({ checkout = false }: { checkout?: boolean }) {
             {err && <p className="refund" role="alert"><span>{err}</span></p>}
             {!user && <p className="note">Para comprar, <Link to="/auth">entre ou crie sua conta</Link>. O ingresso fica salvo em "Minha conta".</p>}
             {overStock && !soldOut && <p className="note" role="alert">Restam apenas {stock.available} entradas. Reduza a quantidade selecionada.</p>}
-            <Button className="btn w-full" type="submit" disabled={!ready || !user || busy || soldOut || overStock || q + people === 0}>
+            <Button className="btn w-full" type="submit" disabled={!ready || !user || busy || soldOut || overStock || female + male === 0}>
               {busy ? "Gerando Pix…" : soldOut ? 'Ingressos esgotados' : "Pagar e gerar Pix"}
             </Button>
             <p className="refund">
