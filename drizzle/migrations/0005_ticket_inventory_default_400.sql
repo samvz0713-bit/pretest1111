@@ -1,0 +1,1 @@
+ALTER TABLE public.ticket_inventory ALTER COLUMN capacity SET DEFAULT 400;

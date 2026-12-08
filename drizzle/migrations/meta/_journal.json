@@ -36,6 +36,13 @@
       "when": 1796607705650,
       "tag": "0004_ticket_availability_reads_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796688178222,
+      "tag": "0005_ticket_inventory_default_400",
+      "breakpoints": true
     }
   ]
 }
