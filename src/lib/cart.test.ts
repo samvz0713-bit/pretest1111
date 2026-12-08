@@ -6,7 +6,7 @@ import { remainingEntries, reservationDeadline } from './inventory';
 describe('Carrinho e reserva', () => {
   it('keeps one Feminino in the cart without using stock before payment', () => {
     expect(readCart('{"female":1,"male":0}')).toEqual({ female: 1, male: 0 });
-    expect(orderTotal(1, 0)).toBe(45);
+    expect(orderTotal(1, 0)).toBe(30);
     expect(remainingEntries(0)).toBe(400);
   });
   it('keeps Feminino and Masculino quantities separate', () => {

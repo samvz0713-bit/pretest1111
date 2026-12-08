@@ -3,7 +3,7 @@ import { useUser } from "@/hooks/use-session";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { TICKET_PRICE, MAX_TICKETS, orderTotal } from "@/lib/pricing";
+import { FEMALE_PRICE, MALE_PRICE, MAX_TICKETS, orderTotal } from "@/lib/pricing";
 import { checkOrder, createPixOrder } from "@/lib/orders.functions";
 import { availabilityOptions } from '@/lib/availability';
 import { CART_KEY, PIX_KEY, readCart, pendingPixSchema, type PendingPix } from '@/lib/cart';
@@ -173,10 +173,10 @@ export function TicketShop({ checkout = false }: { checkout?: boolean }) {
         {!pix && !code && <>
         {checkout && <p className="sub">{female + male === 0 ? 'Seu carrinho está vazio.' : `${female + male} entrada${female + male > 1 ? 's' : ''} no carrinho`} · <Link to="/ingressos">Escolher ingressos</Link></p>}
         {[
-          { name: 'Feminino', quantity: female, other: male, setQuantity: setFemale },
-          { name: 'Masculino', quantity: male, other: female, setQuantity: setMale },
+          { name: 'Feminino', quantity: female,  price: FEMALE_PRICE, other: male, setQuantity: setFemale },
+          { name: 'Masculino', quantity: male, price: MALE_PRICE, other: female, setQuantity: setMale },
         ].map((ticket, i) => (
-          <Drawer key={ticket.name} i={i} name={ticket.name} priceLabel={money(TICKET_PRICE)}
+          <Drawer key={ticket.name} i={i} name={ticket.name} priceLabel={money(ticket.price)}
             badge={ticket.quantity ? `${ticket.quantity} selecionado${ticket.quantity > 1 ? 's' : ''}` : null}
             open={Boolean(open[i])} onToggle={() => toggle(i)}>
             <p className="drawer-desc">Acesso à pista e food trucks</p>
