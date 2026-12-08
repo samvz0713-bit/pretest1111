@@ -33,8 +33,6 @@ export const createPixOrder = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const token = mpToken();
-    const { reconcileExpiredReservations } = await import('./inventory.server');
-    await reconcileExpiredReservations();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const total = orderTotal(data.female, data.male);
     const cpf = data.cpf.replace(/\D/g, "");
